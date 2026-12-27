@@ -6,6 +6,7 @@
 <title>CYBER·ROOM — 我的个人站</title>
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Press+Start+2P&family=VT323&family=Noto+Sans+SC:wght@400;500;700;900&display=swap">
 <style>
+/* ===================== 基础变量 & 重置 ===================== */
 :root{
   --bg:#05060d;
   --panel:#0b0f1f;
@@ -39,6 +40,66 @@ button{font-family:inherit;cursor:pointer}
 </style>
 </head>
 <body>
-REPLACE_ME
+<div class="bg-stars"></div>
+<div class="bg-grid"></div>
+<div class="bg-scan"></div>
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand" onclick="go('#/')">
+      <i class="dot"></i>
+      <b>CYBER·ROOM</b>
+      <span id="ver">v1.0</span>
+    </div>
+    <nav class="nav" id="nav"></nav>
+  </div>
+</header>
+<main id="app"></main>
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <p class="pixel" style="font-size:9px;color:#fff;margin-bottom:8px">CYBER·ROOM</p>
+      <p>© <span id="yr">2026</span> <span id="footName"></span> · 手写 HTML，无框架，无追踪</p>
+      <p>Best viewed in 1024×768 · 建议使用 Chrome / Edge 现代浏览器</p>
+    </div>
+    <div style="text-align:right">
+      <p>你是第 <span class="led" id="hits">000000</span> 位访客</p>
+      <p class="mono" style="color:#5f6b9e">LAST UPDATE · <span id="upd"></span></p>
+    </div>
+  </div>
+</footer>
+<div class="modal-mask" id="modal">
+  <div class="modal">
+    <h3>写一篇新文章</h3>
+    <p class="hint">写完后点「保存草稿」会立刻出现在列表里（只存在你这台设备的浏览器中）；点「导出代码」可以把文章固化成数据，粘到 HTML 里再让我重新发布。</p>
+    <div class="row">
+      <div><label>标题</label><input class="input" id="ed-title" placeholder="例如：这周折腾了什么"></div>
+      <div><label>发布日期（YYYY-MM-DD）</label><input class="input" id="ed-date"></div>
+    </div>
+    <div class="row"><div style="grid-column:1/-1"><label>标签（用逗号分隔）</label><input class="input" id="ed-tags" placeholder="随笔, 折腾"></div></div>
+    <div style="margin-bottom:10px"><label>正文（支持 # 标题、**加粗**、- 列表、&gt; 引用）</label>
+      <textarea class="textarea" id="ed-body" style="min-height:220px" placeholder="在这里写……"></textarea></div>
+    <div class="snippet" id="snippet">
+      <label>把下面这段贴进 HTML 里的 POSTS 数组</label>
+      <textarea id="ed-snippet" readonly></textarea>
+    </div>
+    <div class="modal-acts">
+      <button class="btn ghost" onclick="closeModal()">关闭</button>
+      <button class="btn lime" onclick="exportPost()">导出代码</button>
+      <button class="btn pink" onclick="saveDraft()">保存草稿</button>
+    </div>
+  </div>
+</div>
+<script>
+const SITE = {
+  name: "你的名字",
+  handle: "@yourname",
+  title: "CYBER·ROOM",
+  tagline: "记录 · 整理 · 折腾",
+  intro: "这里是我的个人网站：一边写点东西，一边把散落在各处的资源收进来。欢迎随便逛逛。",
+  location: "中国 · 山东",
+  since: "2026",
+  email: "you@example.com"
+};
+</script>
 </body>
 </html>
