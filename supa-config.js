@@ -1,6 +1,5 @@
-/* 把这两个值换成你自己的 Supabase 项目参数（Project Settings → API → Project URL / anon public key）
-   留空则网站运行在“本地演示模式”：账号与内容只存在当前浏览器，换设备不同步。 */
+/* Supabase 项目参数（这些是公开可安全的前端参数）*/
 window.SUPA = {
-  url: "",
-  key: ""
+  url: "https://bnchzsthbziijjdxqxem.supabase.co",
+  key: "sb_publishable_so3FujT27EmDADSE_xIB8A_BwMvGiH5"
 };
