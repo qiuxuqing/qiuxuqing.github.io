@@ -28,7 +28,7 @@ create table if not exists public.resources (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   url text not null,
-  desc text,
+  "desc" text,
   icon text default '🔗',
   category text default '资源',
   level int not null default 1 check (level between 1 and 4),
