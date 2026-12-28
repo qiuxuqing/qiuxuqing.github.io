@@ -3,1193 +3,1175 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CYBER·ROOM — 我的个人站</title>
-<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Press+Start+2P&family=VT323&family=Noto+Sans+SC:wght@400;500;700;900&display=swap">
+<title>ICEBERG · 我的冰山</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&family=VT323&display=swap">
+<script src="./supa-config.js"></script>
 <style>
-/* ===================== 基础变量 & 重置 ===================== */
 :root{
-  --bg:#05060d;
-  --panel:#0b0f1f;
-  --panel2:#111635;
-  --line:#2b3260;
-  --cyan:#3df5ff;
-  --mag:#ff38a8;
-  --lime:#b7ff3c;
-  --yel:#ffe94d;
-  --txt:#d9e4ff;
-  --dim:#8892bd;
-  --shadow:0 0 0 2px #04060f, 0 14px 40px rgba(0,0,0,.65);
+  --ice:#eaf7ff;
+  --frost:#bfe9ff;
+  --glacier:#4fc3f7;
+  --deep:#1b6f92;
+  --abyss:#04101d;
+  --ink:#e8f4ff;
+  --dim:#8fb3c9;
+  --line:rgba(160,220,255,.18);
+  --gold:#ffd166;
+  --glass:rgba(255,255,255,.06);
 }
 *{box-sizing:border-box}
-html,body{margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{
-  background:var(--bg);
-  color:var(--txt);
-  font-family:"Noto Sans SC",-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
-  font-size:15px;
-  line-height:1.75;
-  min-height:100vh;
-  overflow-x:hidden;
+  margin:0;background:#04101d;color:var(--ink);
+  font-family:"Noto Sans SC",-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:15px;line-height:1.8;overflow-x:hidden;
   -webkit-font-smoothing:antialiased;
 }
-a{color:var(--cyan);text-decoration:none}
-a:hover{color:var(--yel);text-decoration:underline}
-::selection{background:var(--mag);color:#fff}
+a{color:var(--glacier);text-decoration:none}
+a:hover{color:#fff}
 button{font-family:inherit;cursor:pointer}
+h1,h2,h3{font-family:"Noto Serif SC",Georgia,serif;font-weight:700;letter-spacing:.01em}
+::selection{background:var(--glacier);color:#031018}
 
-/* ===================== 背景：星空 / 网格 / 扫描线 ===================== */
-.bg-stars,.bg-grid,.bg-scan{position:fixed;inset:0;pointer-events:none;z-index:0}
-.bg-stars{
-  background:
-    radial-gradient(1.6px 1.6px at 12% 18%, #fff 40%, transparent 45%),
-    radial-gradient(1.4px 1.4px at 68% 8%, #bfe9ff 40%, transparent 45%),
-    radial-gradient(1.8px 1.8px at 82% 42%, #fff 40%, transparent 45%),
-    radial-gradient(1.2px 1.2px at 32% 62%, #ffd6f4 40%, transparent 45%),
-    radial-gradient(1.5px 1.5px at 54% 28%, #fff 40%, transparent 45%),
-    radial-gradient(1.2px 1.2px at 92% 74%, #d8ffcf 40%, transparent 45%),
-    radial-gradient(1.4px 1.4px at 22% 86%, #fff 40%, transparent 45%),
-    radial-gradient(1.3px 1.3px at 44% 12%, #cfe0ff 40%, transparent 45%),
-    radial-gradient(1.2px 1.2px at 76% 92%, #fff 40%, transparent 45%),
-    radial-gradient(1.5px 1.5px at 6% 52%, #fff 40%, transparent 45%);
-  opacity:.75;
-  animation:twinkle 5.5s ease-in-out infinite alternate;
+/* ---------- 顶部 ---------- */
+.top{
+  position:fixed;top:0;left:0;right:0;z-index:80;
+  backdrop-filter:blur(14px);
+  background:linear-gradient(180deg,rgba(4,16,29,.92),rgba(4,16,29,.55));
+  border-bottom:1px solid var(--line);
 }
-@keyframes twinkle{from{opacity:.45}to{opacity:.95}}
-.bg-grid{
-  background-image:
-    linear-gradient(rgba(61,245,255,.055) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(61,245,255,.055) 1px, transparent 1px);
-  background-size:64px 64px;
-  mask-image:radial-gradient(ellipse 90% 70% at 50% 0%, #000 20%, transparent 78%);
-  -webkit-mask-image:radial-gradient(ellipse 90% 70% at 50% 0%, #000 20%, transparent 78%);
-}
-.bg-scan{
-  background:repeating-linear-gradient(0deg, rgba(0,0,0,.35) 0 1px, transparent 1px 3px);
-  opacity:.22;mix-blend-mode:multiply;
-}
-
-/* ===================== 通用组件 ===================== */
-.wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:0 20px}
-.pixel{font-family:"Press Start 2P",monospace;letter-spacing:.04em}
-.mono{font-family:"VT323",monospace;font-size:20px;letter-spacing:.06em}
-
-.chrome{
-  background:linear-gradient(180deg,#ffffff 0%,#d7e2ff 16%,#93a6dd 40%,#495a91 51%,#c6d3ff 60%,#ffffff 74%,#a6b6e6 88%,#e8eeff 100%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 3px 0 rgba(3,5,14,.9)) drop-shadow(0 0 16px rgba(61,245,255,.45)) drop-shadow(0 0 34px rgba(255,56,168,.28));
-}
-.glow-cyan{text-shadow:0 0 8px rgba(61,245,255,.75),0 0 22px rgba(61,245,255,.35)}
-.glow-mag{text-shadow:0 0 8px rgba(255,56,168,.8),0 0 22px rgba(255,56,168,.35)}
-
-.card{
-  background:linear-gradient(180deg,#0e1330 0%, #0a0e21 100%);
-  border:1px solid var(--line);
-  border-radius:4px;
-  box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.06);
-  padding:20px;
-  position:relative;
-}
-.card.inset{box-shadow:inset 0 0 0 1px rgba(61,245,255,.12), inset 0 1px 0 rgba(255,255,255,.05), 0 0 26px rgba(0,0,0,.6)}
-
-.sect-title{
-  display:flex;align-items:center;gap:10px;margin:0 0 16px;
-  font-size:19px;font-weight:900;letter-spacing:.02em;
-}
-.sect-title::before{
-  content:"";width:12px;height:12px;border-radius:2px;
-  background:linear-gradient(135deg,var(--cyan),var(--mag));
-  box-shadow:0 0 12px rgba(61,245,255,.8);
-  transform:rotate(45deg);
-}
-.sect-title .code{
-  margin-left:auto;font-family:"VT323",monospace;font-size:16px;color:var(--dim);
-  letter-spacing:.1em;
-}
+.top-in{max-width:1160px;margin:0 auto;padding:12px 22px;display:flex;align-items:center;gap:18px}
+.logo{display:flex;align-items:center;gap:10px;cursor:pointer}
+.logo svg{width:22px;height:26px}
+.logo b{font-family:"Noto Serif SC",serif;font-size:17px;letter-spacing:.16em;color:#fff}
+.logo span{font-family:"VT323",monospace;font-size:15px;color:var(--dim);letter-spacing:.1em}
+.menu{margin-left:auto;display:flex;gap:4px;align-items:center}
+.menu a{padding:7px 12px;font-size:13.5px;color:#b9d6e8;border-radius:6px}
+.menu a:hover{background:var(--glass);color:#fff}
+.menu a.on{color:#031018;background:linear-gradient(180deg,#d9f6ff,#7fe3ff);font-weight:700}
 
 .btn{
-  display:inline-flex;align-items:center;gap:8px;
-  padding:9px 18px;border-radius:3px;
-  border:1px solid #6c7cc2;
-  background:linear-gradient(180deg,#2b3a77 0%,#172049 46%,#0d1334 100%);
-  color:#e9f1ff;font-size:13px;font-weight:700;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.35), inset 0 -2px 0 rgba(0,0,0,.6), 0 3px 0 #060a1c, 0 0 18px rgba(61,245,255,.16);
-  transition:transform .12s ease, box-shadow .12s ease, filter .12s ease;
-  white-space:nowrap;
+  display:inline-flex;align-items:center;gap:7px;border-radius:8px;padding:9px 16px;
+  border:1px solid rgba(127,227,255,.45);background:rgba(127,227,255,.1);color:#dff6ff;
+  font-size:13.5px;font-weight:600;transition:.18s;white-space:nowrap;
 }
-.btn:hover{filter:brightness(1.18);transform:translateY(-1px)}
-.btn:active{transform:translateY(2px);box-shadow:inset 0 2px 6px rgba(0,0,0,.7)}
-.btn.pink{border-color:#d5529f;background:linear-gradient(180deg,#a02a70,#5c0f3f 55%,#360825)}
-.btn.lime{border-color:#8db93a;background:linear-gradient(180deg,#5d8a1c,#2f4d08 55%,#1a2c04)}
-.btn.ghost{background:transparent;border-color:var(--line);box-shadow:none;color:var(--dim)}
-.btn.ghost:hover{color:var(--cyan);border-color:var(--cyan)}
+.btn:hover{background:rgba(127,227,255,.2);border-color:#7fe3ff;transform:translateY(-1px)}
+.btn.solid{background:linear-gradient(180deg,#d9f6ff,#6ddcff);color:#03121d;border-color:#bfe9ff;font-weight:700;box-shadow:0 6px 20px rgba(109,220,255,.28)}
+.btn.solid:hover{filter:brightness(1.06)}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--dim)}
+.btn.ghost:hover{color:#fff;border-color:#7fe3ff}
+.btn.gold{background:rgba(255,209,102,.12);border-color:rgba(255,209,102,.5);color:var(--gold)}
+.btn.sm{padding:5px 10px;font-size:12.5px;border-radius:6px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
 
-.tag{
-  display:inline-block;padding:1px 8px;border-radius:999px;
-  font-family:"VT323",monospace;font-size:16px;letter-spacing:.08em;
-  border:1px solid rgba(61,245,255,.45);color:var(--cyan);
-  background:rgba(61,245,255,.07);
-}
-.tag.m{color:var(--mag);border-color:rgba(255,56,168,.45);background:rgba(255,56,168,.08)}
-.tag.l{color:var(--lime);border-color:rgba(183,255,60,.4);background:rgba(183,255,60,.07)}
+.who{display:flex;align-items:center;gap:8px;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--glass);font-size:13px}
+.who .av{width:22px;height:22px;border-radius:50%;background:linear-gradient(140deg,#7fe3ff,#1b6f92);display:grid;place-items:center;font-size:11px;color:#03121d;font-weight:700}
+.role{font-family:"VT323",monospace;font-size:14px;letter-spacing:.08em;padding:1px 7px;border-radius:5px;border:1px solid}
+.role.guest{color:#9aa7b8;border-color:#3a4655}
+.role.member{color:#7fe3ff;border-color:rgba(127,227,255,.5)}
+.role.senior{color:#b8ffcf;border-color:rgba(184,255,207,.45)}
+.role.admin{color:#ffcf6b;border-color:rgba(255,207,107,.5)}
 
-.new-badge{
-  font-family:"Press Start 2P",monospace;font-size:8px;padding:4px 6px;border-radius:2px;
-  background:var(--mag);color:#fff;box-shadow:0 0 10px rgba(255,56,168,.8);
-  animation:blink 1s steps(1) infinite;vertical-align:middle;
-}
-@keyframes blink{50%{opacity:.15}}
-
-/* ===================== 顶栏 ===================== */
-.topbar{
-  position:sticky;top:0;z-index:50;
-  backdrop-filter:blur(10px);
-  background:linear-gradient(180deg,rgba(6,9,22,.95),rgba(6,9,22,.72));
-  border-bottom:1px solid var(--line);
-  box-shadow:0 10px 30px rgba(0,0,0,.55);
-}
-.topbar-in{max-width:1080px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
-.brand .dot{width:10px;height:10px;border-radius:50%;background:var(--lime);box-shadow:0 0 10px var(--lime);animation:pulse 1.8s infinite}
-@keyframes pulse{50%{opacity:.25;transform:scale(.8)}}
-.brand b{font-family:"Press Start 2P",monospace;font-size:12px;letter-spacing:.02em;color:#fff;text-shadow:0 0 14px rgba(61,245,255,.7)}
-.brand span{font-family:"VT323",monospace;font-size:16px;color:var(--dim)}
-.nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
-.nav a{
-  font-size:13px;font-weight:700;color:#aab6dd;padding:6px 12px;border-radius:3px;
-  border:1px solid transparent;letter-spacing:.02em;
-}
-.nav a:hover{color:#fff;text-decoration:none;background:rgba(61,245,255,.12);border-color:rgba(61,245,255,.4)}
-.nav a.active{color:#04070f;background:linear-gradient(180deg,#8ff6ff,#3df5ff);border-color:#3df5ff;box-shadow:0 0 18px rgba(61,245,255,.55);}
-
-/* ===================== 首页 HERO ===================== */
-.hero{position:relative;padding:52px 0 30px;overflow:hidden}
-.hero::after{
-  content:"";position:absolute;left:-10%;right:-10%;bottom:-40px;height:200px;
+/* ---------- 水 / 背景 ---------- */
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;
   background:
-    repeating-linear-gradient(90deg, rgba(61,245,255,.18) 0 1px, transparent 1px 70px),
-    repeating-linear-gradient(0deg, rgba(61,245,255,.14) 0 1px, transparent 1px 40px);
-  transform:perspective(360px) rotateX(66deg);transform-origin:top center;
-  mask-image:linear-gradient(to bottom, rgba(0,0,0,.85), transparent 85%);
-  -webkit-mask-image:linear-gradient(to bottom, rgba(0,0,0,.85), transparent 85%);
-  pointer-events:none;
+   radial-gradient(1200px 600px at 50% -8%, rgba(180,235,255,.30), transparent 60%),
+   radial-gradient(900px 700px at 80% 20%, rgba(70,180,230,.16), transparent 62%),
+   linear-gradient(180deg,#0a2237 0%,#062033 26%,#04101d 60%,#020a14 100%);
 }
-.hero-in{display:grid;grid-template-columns:1fr 240px;gap:34px;align-items:center;position:relative}
-.kicker{font-family:"VT323",monospace;font-size:20px;letter-spacing:.22em;color:var(--lime);margin:0 0 12px}
-h1.title{
-  margin:0;font-size:clamp(38px,7vw,74px);line-height:1.02;letter-spacing:-.01em;font-weight:900;
-}
-h1.title .sm{display:block;font-size:.36em;letter-spacing:.14em;margin-top:10px;font-weight:700}
-.hero-sub{margin:16px 0 0;color:#b6c2e8;max-width:520px;font-size:15px}
-.hero-acts{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.bubbles{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.bubbles i{position:absolute;bottom:-40px;border-radius:50%;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.65),rgba(160,230,255,.12) 60%,transparent);
+  animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-115vh) translateX(var(--dx,0)) rotate(20deg);opacity:0}}
+.wrap{position:relative;z-index:1;max-width:1160px;margin:0 auto;padding:0 22px}
 
-.orb-wrap{display:flex;flex-direction:column;align-items:center;gap:12px}
-.orb{
-  width:190px;height:190px;border-radius:50%;position:relative;
-  background:
-    radial-gradient(circle at 30% 24%, rgba(255,255,255,.95) 0%, rgba(255,255,255,0) 40%),
-    conic-gradient(from 200deg,#00f0ff,#7b5cff 25%,#ff2ea6 50%,#ffe600 72%,#00f0ff 100%);
-  box-shadow:
-    inset 0 -22px 46px rgba(0,0,0,.6),
-    inset 0 12px 30px rgba(255,255,255,.25),
-    0 0 60px rgba(61,245,255,.4), 0 0 120px rgba(255,56,168,.25);
-  animation:hue 9s linear infinite;
-}
-@keyframes hue{to{filter:hue-rotate(360deg)}}
-.orb::before{
-  content:"";position:absolute;inset:-26px;border-radius:50%;
-  border:1px dashed rgba(61,245,255,.55);
-  animation:spin 18s linear infinite;
-}
-@keyframes spin{to{transform:rotate(360deg)}}
-.orb::after{
-  content:"★";position:absolute;inset:0;display:grid;place-items:center;
-  font-size:44px;color:rgba(255,255,255,.9);text-shadow:0 0 24px #fff;
-}
-.orb-cap{font-family:"Press Start 2P",monospace;font-size:8px;color:var(--dim);letter-spacing:.18em;text-align:center}
+/* ---------- HERO ---------- */
+.hero{padding:110px 0 40px;position:relative}
+.hero-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:30px;align-items:center}
+.kicker{font-family:"VT323",monospace;font-size:19px;letter-spacing:.26em;color:#9fe4ff;margin:0 0 10px}
+.hero h1{margin:0;font-size:clamp(34px,5.4vw,60px);line-height:1.14;color:#fff;text-shadow:0 6px 40px rgba(90,200,255,.35)}
+.hero h1 em{font-style:normal;background:linear-gradient(180deg,#ffffff,#9fe4ff 45%,#3aa6cc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{margin:16px 0 0;color:#b9d6e8;max-width:560px;font-size:15.5px}
+.hero-acts{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap}
+.stats{display:flex;gap:22px;margin-top:28px;flex-wrap:wrap}
+.stats div{font-size:12.5px;color:var(--dim)}
+.stats b{display:block;font-family:"VT323",monospace;font-size:26px;color:#dff6ff;letter-spacing:.05em}
+.berg-box{display:flex;justify-content:center}
+.berg{width:100%;max-width:290px;filter:drop-shadow(0 24px 50px rgba(0,0,0,.55))}
+.berg .lbl{font-family:"VT323",monospace;font-size:13px;fill:#9fe4ff;letter-spacing:.1em}
 
-/* 跑马灯 */
-.ticker{
-  margin-top:26px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
-  background:linear-gradient(180deg,rgba(61,245,255,.09),rgba(255,56,168,.06));
-  overflow:hidden;position:relative;
-}
-.ticker-run{display:flex;white-space:nowrap;width:max-content;animation:marq 34s linear infinite}
-.ticker:hover .ticker-run{animation-play-state:paused}
-.ticker-run span{font-family:"VT323",monospace;font-size:19px;letter-spacing:.14em;color:#cfe4ff;padding:8px 0}
-@keyframes marq{to{transform:translateX(-50%)}}
+/* ---------- 深度导航 ---------- */
+.depth-nav{position:fixed;right:22px;top:50%;transform:translateY(-50%);z-index:60;display:flex;flex-direction:column;gap:14px}
+.depth-nav button{display:flex;align-items:center;gap:8px;background:none;border:0;color:#6c93ab;font-size:12px;font-family:"VT323",monospace;letter-spacing:.08em;padding:0}
+.depth-nav i{width:8px;height:8px;border-radius:50%;background:#33506a;box-shadow:0 0 0 3px rgba(255,255,255,.04);transition:.2s}
+.depth-nav button:hover i{background:#7fe3ff}
+.depth-nav button.on{color:#dff6ff}
+.depth-nav button.on i{background:#7fe3ff;box-shadow:0 0 14px #7fe3ff,0 0 0 4px rgba(127,227,255,.18)}
 
-/* 徽章行 */
-.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
-.badge{
-  font-family:"Press Start 2P",monospace;font-size:8px;
-  padding:9px 8px;border:1px solid #5b6bb0;border-radius:2px;
-  background:linear-gradient(180deg,#1a2148,#0a1024);color:#c9d6ff;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.16), 0 2px 0 #04060f;
-  text-align:center;line-height:1.5;
-}
-.badge.b1{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 14px rgba(61,245,255,.3),inset 0 1px 0 rgba(255,255,255,.16)}
-.badge.b2{border-color:var(--mag);color:#ffb4dd;box-shadow:0 0 14px rgba(255,56,168,.3),inset 0 1px 0 rgba(255,255,255,.16)}
-.badge.b3{border-color:var(--lime);color:#d3ff9a;box-shadow:0 0 14px rgba(183,255,60,.25),inset 0 1px 0 rgba(255,255,255,.16)}
-.badge.b4{border-color:var(--yel);color:#fff0a0}
+/* ---------- 层 ---------- */
+.layer{padding:56px 0 60px;position:relative;scroll-margin-top:80px}
+.layer + .layer{border-top:1px solid var(--line)}
+.layer-head{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:6px}
+.depth-chip{font-family:"VT323",monospace;font-size:20px;letter-spacing:.1em;color:#031018;background:linear-gradient(180deg,#d9f6ff,#7fe3ff);padding:1px 10px;border-radius:6px}
+.layer h2{margin:0;font-size:clamp(22px,3.2vw,32px);color:#fff}
+.layer .req{margin-left:auto;font-size:12.5px;color:var(--dim);display:flex;align-items:center;gap:6px}
+.layer p.desc{color:#a9c6da;margin:8px 0 22px;max-width:760px}
+.l1 .bg-tint{background:linear-gradient(180deg,rgba(190,235,255,.10),transparent 70%)}
+.l2{background:linear-gradient(180deg,rgba(60,160,210,.10),rgba(4,16,29,0) 70%)}
+.l3{background:linear-gradient(180deg,rgba(20,80,120,.28),rgba(4,16,29,0) 70%)}
+.l4{background:linear-gradient(180deg,rgba(2,12,24,.75),rgba(2,8,16,.95))}
 
-/* ===================== 版面网格 ===================== */
-.page{padding:34px 0 60px;animation:fadeUp .45s ease both}
-@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.grid{display:grid;gap:16px}
-.g2{grid-template-columns:1fr 1fr}
-.g3{grid-template-columns:repeat(3,1fr)}
-.g-side{grid-template-columns:1fr 320px}
-.sec{margin-bottom:30px}
+.grid{display:grid;gap:14px}
+.g3{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
 
-/* 状态卡 */
-.now-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.now-list li{display:flex;gap:10px;align-items:baseline;font-size:14px;color:#bcc8ef}
-.now-list li b{color:#fff;font-weight:700}
-.now-list li .k{font-family:"VT323",monospace;font-size:16px;color:var(--lime);min-width:74px;letter-spacing:.08em}
+/* 卡片 */
+.card{
+  border:1px solid var(--line);border-radius:14px;padding:16px 18px;
+  background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+  backdrop-filter:blur(6px);transition:.2s;position:relative;overflow:hidden;
+}
+.card:hover{transform:translateY(-3px);border-color:rgba(127,227,255,.45);box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.card .meta{display:flex;gap:8px;align-items:center;font-size:11.5px;color:var(--dim);margin-bottom:6px;flex-wrap:wrap}
+.card h3{margin:0 0 6px;font-size:16.5px;color:#f2fbff;line-height:1.5}
+.card p{margin:0;color:#a9c6da;font-size:13.2px;line-height:1.7;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lv{font-family:"VT323",monospace;font-size:14px;letter-spacing:.08em;padding:1px 7px;border-radius:5px}
+.lv1{color:#0a2b3a;background:#bfe9ff}
+.lv2{color:#062230;background:#7fd6f5}
+.lv3{color:#eafff2;background:#1f7d5b}
+.lv4{color:#1a1200;background:#ffcf6b}
 
-/* 文章卡 */
-.post-card{
-  display:block;border:1px solid var(--line);border-radius:4px;padding:16px 18px;
-  background:linear-gradient(180deg,rgba(17,22,53,.92),rgba(9,12,27,.92));
-  transition:border-color .15s, transform .15s, box-shadow .15s;color:inherit;
+/* 锁 */
+.locked{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.locked .blur{filter:blur(9px) saturate(.6);opacity:.5;pointer-events:none;user-select:none}
+.lock-over{
+  position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:26px;
+  background:radial-gradient(ellipse at center,rgba(4,16,29,.55),rgba(4,16,29,.88));
 }
-.post-card:hover{
-  text-decoration:none;border-color:rgba(61,245,255,.7);transform:translateY(-2px);
-  box-shadow:0 0 0 1px rgba(61,245,255,.25), 0 16px 34px rgba(0,0,0,.5), 0 0 28px rgba(61,245,255,.14);
-}
-.post-card h3{margin:0 0 6px;font-size:17px;color:#f0f5ff;line-height:1.4}
-.post-card:hover h3{color:var(--cyan)}
-.post-card p{margin:0;color:#a8b4d8;font-size:13.5px;line-height:1.65;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.post-meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;font-family:"VT323",monospace;font-size:16px;color:var(--dim);letter-spacing:.08em}
-.post-meta .tag{font-size:14px;padding:0 7px}
-.draft-pill{font-family:"Press Start 2P",monospace;font-size:7px;padding:3px 5px;border-radius:2px;background:var(--yel);color:#241c00}
+.lock-over svg{width:34px;height:34px;margin-bottom:10px;opacity:.9}
+.lock-over b{display:block;font-size:15px;color:#fff;margin-bottom:4px}
+.lock-over span{font-size:12.5px;color:#9fc0d4}
+.lock-over .btn{margin-top:14px}
 
-/* 资源卡 */
-.res-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
-.search{
-  flex:1;min-width:200px;display:flex;align-items:center;gap:8px;
-  border:1px solid var(--line);border-radius:3px;background:#070a18;padding:8px 12px;
-}
-.search input{
-  flex:1;background:transparent;border:0;outline:0;color:#e6efff;font-size:14px;font-family:inherit;
-}
-.search input::placeholder{color:#5c679a}
-.chip{
-  padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.02);
-  color:#a9b6dd;font-size:12.5px;font-weight:700;transition:.15s;
-}
-.chip:hover{border-color:rgba(61,245,255,.6);color:var(--cyan)}
-.chip.on{background:linear-gradient(180deg,#8ff6ff,#3df5ff);color:#04070f;border-color:#3df5ff;box-shadow:0 0 16px rgba(61,245,255,.5)}
-.res-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-.res{
-  display:block;padding:14px 16px;border:1px solid var(--line);border-radius:4px;
-  background:linear-gradient(180deg,rgba(15,20,47,.95),rgba(8,11,25,.95));
-  transition:.15s;position:relative;overflow:hidden;color:inherit;
-}
-.res::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--cyan),var(--mag));opacity:0;transition:.15s}
-.res:hover{text-decoration:none;border-color:rgba(61,245,255,.65);transform:translateY(-2px);box-shadow:0 12px 28px rgba(0,0,0,.5)}
-.res:hover::before{opacity:1}
-.res-top{display:flex;align-items:center;gap:9px;margin-bottom:5px}
-.res-ico{
-  width:28px;height:28px;display:grid;place-items:center;border-radius:4px;font-size:15px;
-  background:linear-gradient(160deg,#1d2650,#0c1128);border:1px solid #35406f;flex:none;
-}
-.res-top b{font-size:14.5px;color:#eef4ff;font-weight:700}
-.res-top .arr{margin-left:auto;color:#4d588a;font-size:13px}
-.res:hover .arr{color:var(--cyan)}
-.res p{margin:0;color:#9aa7ce;font-size:12.5px;line-height:1.6}
-.res-host{display:block;margin-top:7px;font-family:"VT323",monospace;font-size:15px;color:#5f6b9e;letter-spacing:.08em}
-
-/* 文章详情 */
-.post-head{border-bottom:1px dashed rgba(61,245,255,.28);padding-bottom:18px;margin-bottom:22px}
-.post-head h1{margin:8px 0 10px;font-size:clamp(24px,4vw,36px);line-height:1.3;font-weight:900;color:#fff;text-shadow:0 0 26px rgba(61,245,255,.3)}
-.post-body{font-size:15.5px;line-height:1.95;color:#c8d3f2;max-width:760px}
-.post-body h2{font-size:22px;margin:34px 0 12px;color:#fff;padding-left:12px;border-left:4px solid var(--mag);line-height:1.4}
-.post-body h3{font-size:18px;margin:26px 0 10px;color:#eaf1ff}
+/* 文章页 */
+.post{padding:100px 0 60px;max-width:820px;margin:0 auto}
+.post h1{font-size:clamp(24px,4vw,36px);color:#fff;margin:10px 0 14px;line-height:1.35}
+.post .meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--dim);border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:24px}
+.post-body{font-size:15.5px;line-height:2;color:#cfe4f2}
+.post-body h2{font-size:21px;color:#fff;margin:32px 0 12px;padding-left:12px;border-left:3px solid var(--glacier)}
+.post-body h3{font-size:17.5px;color:#e8f4ff;margin:24px 0 10px}
 .post-body p{margin:0 0 14px}
-.post-body strong{color:#fff;background:linear-gradient(180deg,transparent 62%,rgba(61,245,255,.22) 62%)}
-.post-body em{color:var(--cyan);font-style:normal}
-.post-body a{border-bottom:1px dotted var(--cyan)}
-.post-body ul,.post-body ol{margin:0 0 16px;padding-left:22px}
+.post-body ul,.post-body ol{padding-left:22px}
 .post-body li{margin:6px 0}
-.post-body li::marker{color:var(--mag)}
-.post-body blockquote{
-  margin:18px 0;padding:12px 16px;border-left:3px solid var(--lime);
-  background:rgba(183,255,60,.05);color:#d6e6b8;font-size:14.5px;
-}
-.post-body code{
-  font-family:"VT323",monospace;font-size:17px;background:rgba(61,245,255,.1);
-  border:1px solid rgba(61,245,255,.25);border-radius:3px;padding:0 5px;color:#9ff8ff;
-}
-.post-body pre{
-  background:#050814;border:1px solid var(--line);border-radius:4px;padding:14px 16px;
-  overflow:auto;margin:0 0 18px;box-shadow:inset 0 0 40px rgba(61,245,255,.05);
-}
-.post-body pre code{background:none;border:0;padding:0;color:#a9e8ff;font-size:17px;line-height:1.6}
-.post-body hr{border:0;border-top:1px dashed rgba(255,255,255,.16);margin:26px 0}
-.post-nav{display:flex;justify-content:space-between;gap:12px;margin-top:34px;flex-wrap:wrap}
+.post-body li::marker{color:var(--glacier)}
+.post-body blockquote{margin:18px 0;padding:12px 16px;border-left:3px solid rgba(127,227,255,.6);background:rgba(127,227,255,.06);color:#bfe0f0}
+.post-body code{font-family:"VT323",monospace;font-size:17px;background:rgba(127,227,255,.12);border:1px solid rgba(127,227,255,.22);border-radius:4px;padding:0 5px;color:#bfefff}
+.post-body pre{background:#031420;border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow:auto}
+.post-body pre code{background:none;border:0;font-size:17px;line-height:1.15}
 
-/* 关于页 */
-.skill{margin-bottom:12px}
-.skill-top{display:flex;justify-content:space-between;font-size:13px;color:#b9c5ea;margin-bottom:5px}
-.skill-top span:last-child{font-family:"VT323",monospace;color:var(--cyan);font-size:16px}
-.bar{height:9px;border-radius:99px;background:#0a0f24;border:1px solid #232a52;overflow:hidden}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--mag));box-shadow:0 0 14px rgba(61,245,255,.7)}
-.timeline{list-style:none;margin:0;padding:0 0 0 18px;border-left:1px dashed rgba(61,245,255,.35)}
-.timeline li{position:relative;padding:0 0 18px 14px;font-size:14px;color:#b9c5ea}
-.timeline li::before{content:"";position:absolute;left:-4px;top:8px;width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
-.timeline b{display:block;color:#fff;font-size:14.5px}
-.timeline .yr{font-family:"VT323",monospace;color:var(--mag);font-size:16px;letter-spacing:.1em}
-
-/* 留言板 */
-.gb-form{display:grid;gap:10px}
-.input,.textarea{
-  width:100%;background:#070a18;border:1px solid var(--line);border-radius:3px;
-  color:#e6efff;padding:10px 12px;font-family:inherit;font-size:14px;outline:0;transition:.15s;
+/* 面板 / 表单 */
+.panel{border:1px solid var(--line);border-radius:16px;padding:22px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));backdrop-filter:blur(8px)}
+.panel h2{margin:0 0 4px;font-size:20px;color:#fff}
+.panel .sub{margin:0 0 18px;font-size:12.5px;color:var(--dim)}
+label{display:block;font-size:12px;color:#9fc0d4;margin:0 0 5px}
+.in,.ta,.sel{
+  width:100%;background:rgba(3,14,24,.72);border:1px solid rgba(140,200,230,.22);border-radius:9px;
+  color:#e8f6ff;padding:10px 12px;font-family:inherit;font-size:14px;outline:0;transition:.15s;
 }
-.input:focus,.textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(61,245,255,.12)}
-.textarea{resize:vertical;min-height:96px;line-height:1.7}
-.gb-item{border-bottom:1px dashed rgba(255,255,255,.1);padding:12px 0}
-.gb-item:last-child{border-bottom:0}
-.gb-item .who{display:flex;gap:10px;align-items:baseline;font-size:13.5px}
-.gb-item .who b{color:var(--cyan)}
-.gb-item .who time{font-family:"VT323",monospace;color:#5f6b9e;font-size:15px}
-.gb-item p{margin:5px 0 0;color:#bdcaee;font-size:14px;white-space:pre-wrap;word-break:break-word}
+.in:focus,.ta:focus,.sel:focus{border-color:#7fe3ff;box-shadow:0 0 0 3px rgba(127,227,255,.14)}
+.ta{resize:vertical;min-height:180px;line-height:1.75;font-family:"VT323",monospace;font-size:17px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.f{margin-bottom:12px}
+.hint{font-size:11.5px;color:#7fa0b6;margin-top:4px}
+.err{color:#ff9d9d;font-size:13px;margin:8px 0 0;min-height:18px}
+
+.tabs{display:flex;gap:6px;margin-bottom:18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tab{padding:9px 14px;font-size:13.5px;color:#9fc0d4;border:0;background:none;border-bottom:2px solid transparent}
+.tab.on{color:#fff;border-bottom-color:#7fe3ff}
+.tab:hover{color:#fff}
+
+.list-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px dashed rgba(255,255,255,.08)}
+.list-item:last-child{border-bottom:0}
+.list-item .t{flex:1;min-width:0}
+.list-item .t b{display:block;font-size:14px;color:#eef9ff;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list-item .t span{font-size:11.5px;color:var(--dim)}
+.acts{display:flex;gap:6px;flex:none}
+
+/* 登录弹层 */
+.mask{position:fixed;inset:0;z-index:200;background:rgba(2,8,14,.78);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:20px}
+.mask.on{display:flex}
+.modal{width:min(430px,100%);border:1px solid rgba(127,227,255,.28);border-radius:18px;padding:26px;
+  background:linear-gradient(180deg,#082033,#04101d);box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 60px rgba(80,190,240,.12)}
+.modal h3{margin:0 0 2px;font-size:21px;color:#fff}
+.modal .sub{margin:0 0 18px;font-size:12.5px;color:var(--dim)}
+.modal .close{position:absolute}
+.linkish{background:none;border:0;color:var(--glacier);font-size:12.5px;padding:0}
+
+/* 提示条 */
+.banner{max-width:1160px;margin:76px auto -60px;position:relative;z-index:2;padding:0 22px}
+.banner .in{border:1px solid rgba(255,209,102,.4);background:rgba(255,209,102,.09);border-radius:12px;padding:12px 16px;font-size:13px;color:#ffe6ae;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 
 /* 页脚 */
-.foot{
-  margin-top:40px;border-top:1px solid var(--line);
-  background:linear-gradient(180deg,rgba(6,9,20,.4),rgba(6,9,20,.95));
-  padding:28px 0 40px;position:relative;z-index:1;
-}
-.foot-in{max-width:1080px;margin:0 auto;padding:0 20px;display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;align-items:flex-start}
-.foot p{margin:0 0 6px;font-size:12.5px;color:#6f7aa8}
-.led{
-  display:inline-flex;gap:3px;align-items:center;
-  background:#02040a;border:1px solid #232a52;border-radius:3px;padding:3px 8px;
-  font-family:"VT323",monospace;font-size:19px;color:var(--cyan);letter-spacing:.14em;
-  text-shadow:0 0 10px rgba(61,245,255,.9);
-}
+.foot{margin-top:40px;border-top:1px solid var(--line);padding:30px 0 46px;position:relative;z-index:1;background:linear-gradient(180deg,transparent,rgba(2,8,16,.9))}
+.foot .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:12.5px;color:#6c93ab}
+.foot b{color:#bfe9ff;font-weight:500}
 
-/* 编辑器弹层 */
-.modal-mask{
-  position:fixed;inset:0;z-index:200;background:rgba(2,4,10,.82);backdrop-filter:blur(6px);
-  display:none;align-items:center;justify-content:center;padding:20px;
-}
-.modal-mask.on{display:flex}
-.modal{
-  width:min(760px,100%);max-height:88vh;overflow:auto;
-  background:linear-gradient(180deg,#0f1433,#070a18);
-  border:1px solid #4a5798;border-radius:5px;padding:22px;
-  box-shadow:0 0 0 2px #04060f, 0 0 60px rgba(61,245,255,.22), 0 30px 80px rgba(0,0,0,.8);
-}
-.modal h3{margin:0 0 4px;font-size:18px;color:#fff}
-.modal .hint{font-size:12.5px;color:#7f8ab5;margin:0 0 16px}
-.modal .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
-.modal label{display:block;font-size:12px;color:#9aa7ce;margin-bottom:4px}
-.modal-acts{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
-.snippet{
-  margin-top:14px;display:none;
-}
-.snippet.on{display:block}
-.snippet textarea{
-  width:100%;height:200px;font-family:"VT323",monospace;font-size:17px;line-height:1.35;
-  background:#04070f;border:1px solid #2b3260;color:#a9e8ff;border-radius:3px;padding:10px;
-}
+/* toast */
+.toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(20px);z-index:300;
+  background:linear-gradient(180deg,#d9f6ff,#7fe3ff);color:#03141f;padding:10px 20px;border-radius:999px;
+  font-size:13.5px;font-weight:600;opacity:0;transition:.3s;pointer-events:none;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 
-/* 光标星屑 */
-.spark{position:fixed;pointer-events:none;z-index:120;font-size:12px;color:#fff;text-shadow:0 0 10px var(--cyan);animation:sparkOut .7s ease-out forwards}
-@keyframes sparkOut{to{opacity:0;transform:translateY(-14px) scale(.4)}}
-
-/* 响应式 */
-@media (max-width:900px){
-  .g-side{grid-template-columns:1fr}
-  .hero-in{grid-template-columns:1fr;gap:26px}
-  .orb-wrap{order:-1;align-items:flex-start}
-  .orb{width:140px;height:140px}
-  .g3{grid-template-columns:1fr 1fr}
+@media(max-width:900px){
+  .hero-grid{grid-template-columns:1fr}
+  .berg-box{order:-1;margin-bottom:10px}
+  .berg{max-width:180px}
+  .depth-nav{display:none}
+  .menu{gap:0;overflow-x:auto}
+  .menu a{padding:6px 9px;font-size:12.5px}
 }
-@media (max-width:680px){
-  .g2,.g3{grid-template-columns:1fr}
-  .topbar-in{padding:10px 16px;gap:8px}
-  .nav{width:100%;margin-left:0;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px}
-  .nav a{flex:none;font-size:12.5px;padding:5px 10px}
-  .hero{padding:30px 0 20px}
-  .modal .row{grid-template-columns:1fr}
-  body{font-size:14.5px}
-  .wrap{padding:0 16px}
+@media(max-width:620px){
+  .row2{grid-template-columns:1fr}
+  .hero{padding:96px 0 24px}
+  .layer{padding:42px 0}
+  .banner{margin-top:68px}
 }
 </style>
 </head>
 <body>
-<div class="bg-stars"></div>
-<div class="bg-grid"></div>
-<div class="bg-scan"></div>
+<div class="bg"></div>
+<div class="bubbles" id="bubbles"></div>
 
-<header class="topbar">
-  <div class="topbar-in">
-    <div class="brand" onclick="go('#/')">
-      <i class="dot"></i>
-      <b>CYBER·ROOM</b>
-      <span id="ver">v1.0</span>
+<header class="top">
+  <div class="top-in">
+    <div class="logo" onclick="go('#/')">
+      <svg viewBox="0 0 40 46" fill="none"><path d="M20 2 L31 18 L38 34 L26 44 L13 42 L3 31 L9 17 Z" fill="rgba(190,235,255,.22)" stroke="#9fe4ff" stroke-width="1.4"/><path d="M2 22 H39" stroke="#7fe3ff" stroke-dasharray="3 4" stroke-width="1"/></svg>
+      <b>ICEBERG</b><span>v2</span>
     </div>
-    <nav class="nav" id="nav"></nav>
+    <nav class="menu" id="menu"></nav>
   </div>
 </header>
+
+<div class="banner" id="banner" style="display:none">
+  <div class="in">
+    <span>⚙️ 还没连接后端，现在是<b>本地演示模式</b>：账号与内容只存在这台设备。</span>
+    <a class="btn sm gold" href="#/setup">5 分钟接入 Supabase</a>
+    <button class="btn sm ghost" onclick="fillDemo()">用演示管理员登录</button>
+  </div>
+</div>
 
 <main id="app"></main>
 
 <footer class="foot">
-  <div class="foot-in">
-    <div>
-      <p class="pixel" style="font-size:9px;color:#fff;margin-bottom:8px">CYBER·ROOM</p>
-      <p>© <span id="yr">2026</span> <span id="footName"></span> · 手写 HTML，无框架，无追踪</p>
-      <p>Best viewed in 1024×768 · 建议使用 Chrome / Edge 现代浏览器</p>
-    </div>
-    <div style="text-align:right">
-      <p>你是第 <span class="led" id="hits">000000</span> 位访客</p>
-      <p class="mono" style="color:#5f6b9e">LAST UPDATE · <span id="upd"></span></p>
-    </div>
+  <div class="wrap">
+    <div><b>ICEBERG</b> · 冰山之下，才有答案</div>
+    <div>© <span id="yr"></span> <span id="footname"></span> · 由 GitHub Pages 托管，Supabase 提供账号与数据</div>
   </div>
 </footer>
 
-<!-- ===== 写作弹层 ===== -->
-<div class="modal-mask" id="modal">
+<!-- 登录弹层 -->
+<div class="mask" id="mask">
   <div class="modal">
-    <h3>写一篇新文章</h3>
-    <p class="hint">写完后点「保存草稿」会立刻出现在列表里（只存在你这台设备的浏览器中）；点「导出代码」可以把文章固化成数据，粘到 HTML 里再让我重新发布。</p>
-    <div class="row">
-      <div><label>标题</label><input class="input" id="ed-title" placeholder="例如：这周折腾了什么"></div>
-      <div><label>发布日期（YYYY-MM-DD）</label><input class="input" id="ed-date"></div>
+    <h3 id="mTitle">登录</h3>
+    <p class="sub" id="mSub">登录后可解锁浅层内容</p>
+    <div class="tabs" style="border:0;margin-bottom:14px">
+      <button class="tab on" id="tabLogin" onclick="switchTab('login')">登录</button>
+      <button class="tab" id="tabReg" onclick="switchTab('reg')">注册</button>
     </div>
-    <div class="row"><div style="grid-column:1/-1"><label>标签（用逗号分隔）</label><input class="input" id="ed-tags" placeholder="随笔, 折腾"></div></div>
-    <div style="margin-bottom:10px"><label>正文（支持 # 标题、**加粗**、- 列表、&gt; 引用、```代码块```）</label>
-      <textarea class="textarea" id="ed-body" style="min-height:220px" placeholder="在这里写……"></textarea></div>
-    <div class="snippet" id="snippet">
-      <label>把下面这段贴进 HTML 里的 POSTS 数组（第 1 个 &lt;script&gt; 内）</label>
-      <textarea id="ed-snippet" readonly></textarea>
+    <div class="f" id="fName" style="display:none"><label>昵称</label><input class="in" id="inName" maxlength="20" placeholder="怎么称呼你"></div>
+    <div class="f"><label>邮箱</label><input class="in" id="inEmail" type="email" autocomplete="username" placeholder="you@example.com"></div>
+    <div class="f"><label>密码</label><input class="in" id="inPwd" type="password" autocomplete="current-password" placeholder="至少 6 位"></div>
+    <p class="err" id="mErr"></p>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:6px">
+      <button class="btn ghost" onclick="closeMask()">取消</button>
+      <button class="btn solid" id="mSubmit" onclick="submitAuth()">登录</button>
     </div>
-    <div class="modal-acts">
-      <button class="btn ghost" onclick="closeModal()">关闭</button>
-      <button class="btn lime" onclick="exportPost()">导出代码</button>
-      <button class="btn pink" onclick="saveDraft()">保存草稿</button>
-    </div>
+    <p class="hint" style="margin-top:12px" id="mHint"></p>
   </div>
 </div>
 
-<script>
-/* ============================================================
-   ★★★ 你只需要改这一块 ★★★
-   —— 站点信息、文章、资源都在下面，改完保存就是新内容
-   ============================================================ */
+<div class="toast" id="toast"></div>
 
-const SITE = {
-  name: "你的名字",          // 改这里：你的名字
-  handle: "@yourname",       // 改这里：昵称/ID
-  title: "CYBER·ROOM",
-  tagline: "记录 · 整理 · 折腾",
-  intro: "这里是我的个人网站：一边写点东西，一边把散落在各处的资源收进来。欢迎随便逛逛。",
-  location: "中国 · 山东",
-  since: "2026",
-  email: "you@example.com",
-  now: [
-    { k: "正在玩", v: "CS2 / 5E 平台，研究怎么把帧率压稳" },
-    { k: "正在学", v: "Python 数据处理、机器学习建模" },
-    { k: "正在折腾", v: "OpenAI 兼容接口、酒馆配置、这个网站本身" }
-  ],
-  skills: [
-    { n: "Python / Pandas", lv: 78 },
-    { n: "数据可视化", lv: 72 },
-    { n: "机器学习建模", lv: 65 },
-    { n: "前端 HTML/CSS", lv: 58 },
-    { n: "游戏性能调优", lv: 70 }
-  ],
-  timeline: [
-    { yr: "2026.12", t: "把个人网站从零搭起来", d: "一个 HTML 文件 + 一份数据，先跑通再慢慢长。" },
-    { yr: "2026.11", t: "工业大数据课程项目", d: "传感器时序处理、特征工程、随机森林建模与可视化交付。" },
-    { yr: "2026.10", t: "开始系统整理学习资料", d: "笔记、代码、论文、工具链接统一归类。" }
-  ],
-  links: [
-    { label: "GitHub", url: "https://github.com" },
-    { label: "Bilibili", url: "https://www.bilibili.com" },
-    { label: "写邮件", url: "mailto:you@example.com" }
-  ]
+<script>
+/* =======================================================================
+   0. 常量与状态
+   ======================================================================= */
+const CFG = (window.SUPA && window.SUPA.url && window.SUPA.key) ? window.SUPA : null;
+const ROLES = {
+  guest:  { lv: 1, name: "访客",     cn: "水面之上" },
+  member: { lv: 2, name: "注册用户", cn: "浅层" },
+  senior: { lv: 3, name: "资深用户", cn: "中层" },
+  admin:  { lv: 4, name: "管理员",   cn: "深层" }
+};
+const LAYERS = [
+  { lv: 1, id: "surface", name: "水面之上", depth: "0m",    req: "所有人可见",   desc: "露在外面的那一角：公开的文章、常用的资源链接，谁都能看。" },
+  { lv: 2, id: "shallow", name: "浅层",     depth: "−40m",  req: "登录后可见",   desc: "注册一个账号就能潜下来：稍长的笔记、更细的教程、整理过的资料。" },
+  { lv: 3, id: "mid",     name: "中层",     depth: "−120m", req: "资深用户可见", desc: "需要一点信任的区域：踩过的坑、半成品想法、只在给自己人看的东西。" },
+  { lv: 4, id: "deep",    name: "深层",     depth: "−300m", req: "仅管理员",     desc: "压在最底下的部分：后台标记、私人记录、只有我自己能看的东西。" }
+];
+const S = {
+  mode: CFG ? "cloud" : "local",
+  sb: null,
+  user: null,
+  profile: null,
+  posts: [],
+  resources: [],
+  users: [],
+  loaded: false,
+  adminTab: "posts",
+  editPost: null,
+  editRes: null,
+  authTab: "login"
+};
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const app = $("#app");
+const esc = v => String(v == null ? "" : v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const myLevel = () => S.profile ? (ROLES[S.profile.role] || ROLES.member).lv : 1;
+const myRole = () => S.profile ? (ROLES[S.profile.role] ? S.profile.role : "member") : "guest";
+const fmt = d => { if (!d) return ""; const t = new Date(d); return isNaN(t) ? String(d) : `${t.getFullYear()}.${String(t.getMonth()+1).padStart(2,"0")}.${String(t.getDate()).padStart(2,"0")}`; };
+const today = () => { const t=new Date(),p=n=>String(n).padStart(2,"0"); return `${t.getFullYear()}-${p(t.getMonth()+1)}-${p(t.getDate())}`; };
+
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove("on"),2200); }
+function go(h){ if(location.hash===h){ render(); } else location.hash=h; }
+
+/* =======================================================================
+   1. 数据层：云端(Supabase) / 本地演示
+   ======================================================================= */
+const LocalDB = {
+  key: "iceberg.local.v2",
+  read(){ try { return JSON.parse(localStorage.getItem(this.key)) || null; } catch(e){ return null; } },
+  write(d){ localStorage.setItem(this.key, JSON.stringify(d)); },
+  seed(){
+    const now = Date.now();
+    return {
+      accounts: [
+        { id:"u-admin", email:"admin@iceberg.dev", pwd:"admin123", username:"站长", role:"admin", created_at:new Date(now-86400000*9).toISOString() },
+        { id:"u-senior", email:"senior@iceberg.dev", pwd:"senior123", username:"阿潜", role:"senior", created_at:new Date(now-86400000*5).toISOString() },
+        { id:"u-member", email:"member@iceberg.dev", pwd:"member123", username:"潜水员", role:"member", created_at:new Date(now-86400000*2).toISOString() }
+      ],
+      session: null,
+      posts: [
+        { id:"p1", slug:"why-iceberg", title:"为什么把网站做成一座冰山", excerpt:"露在水面的只是十分之一，剩下的都在下面。", body:"大部分个人网站把一切都摊在首页。\n\n我想反过来：**水面之上只放最该被看见的一点点**，其余内容按深度分层，越深越私密。\n\n## 四层\n\n1. 水面之上：公开文章与常用资源\n2. 浅层：登录后可见的笔记与教程\n3. 中层：给信任的人看的踩坑记录\n4. 深层：只给自己\n\n> 冰山不是因为藏才好看，是因为分层才成立。", tags:["建站","设计"], level:1, published:true, created_at:new Date(now-86400000*3).toISOString(), updated_at:new Date(now-86400000*3).toISOString() },
+        { id:"p2", slug:"surface-resources", title:"水面之上：我每天都会点开的几个站", excerpt:"不花哨，但确实每天在用。", body:"- **MDN**：查任何前端语法\n- **Excalidraw**：画结构图\n- **Leetify**：复盘 CS 对局\n- **Squoosh**：压图\n\n以上都放在资源库里，按分类可筛。", tags:["资源"], level:1, published:true, created_at:new Date(now-86400000*6).toISOString(), updated_at:new Date(now-86400000*6).toISOString() },
+        { id:"p3", slug:"shallow-cs2-tuning", title:"浅层笔记：把帧率压稳的那几个开关", excerpt:"16G 内存的游戏本，怎么让 1% low 好看一点。", body:"先看 GPU 占用，再决定降画质还是关后台。\n\n**顺序**：电源模式 → 后台录制 → 内存 → 画面设置 → 驱动。\n\n判断标准只有 1% low。", tags:["游戏","性能"], level:2, published:true, created_at:new Date(now-86400000*8).toISOString(), updated_at:new Date(now-86400000*8).toISOString() },
+        { id:"p4", slug:"shallow-python-clean", title:"浅层笔记：项目目录怎么分家", excerpt:"交付质量一半在代码，一半在别人看得懂。", body:"`data/` 只读，`processed/` 放结果，`src/` 一个文件一件事，`figures/` 图名写结论。", tags:["Python"], level:2, published:true, created_at:new Date(now-86400000*10).toISOString(), updated_at:new Date(now-86400000*10).toISOString() },
+        { id:"p5", slug:"mid-api-debug", title:"中层记录：接口调不通时的排查清单", excerpt:"协议、版本号、Key、网络、最小请求。", body:"90% 的问题在协议和 base URL 上。\n\n1. http 还是 https\n2. base 到底带不带 /v1\n3. Key 前后空格\n4. `curl -I` 通不通\n5. 最小请求验证", tags:["折腾"], level:3, published:true, created_at:new Date(now-86400000*12).toISOString(), updated_at:new Date(now-86400000*12).toISOString() },
+        { id:"p6", slug:"deep-private-log", title:"深层：还没想清楚的几个方向", excerpt:"只给自己看的一段。", body:"- 冰山做完之后，要不要做“夜间深渊”模式\n- 资源库按使用频率自动排序\n- 留言板要不要做成真后端", tags:["私人"], level:4, published:true, created_at:new Date(now-86400000*2).toISOString(), updated_at:new Date(now-86400000*2).toISOString() }
+      ],
+      resources: [
+        { id:"r1", name:"MDN Web Docs", url:"https://developer.mozilla.org/zh-CN/", desc:"前端最权威的文档", icon:"📘", category:"学习", level:1, created_at:new Date().toISOString() },
+        { id:"r2", name:"Excalidraw", url:"https://excalidraw.com/", desc:"手绘风白板，画结构图最快", icon:"🎨", category:"工具", level:1, created_at:new Date().toISOString() },
+        { id:"r3", name:"Squoosh", url:"https://squoosh.app/", desc:"图片压缩，肉眼无损", icon:"🪄", category:"工具", level:1, created_at:new Date().toISOString() },
+        { id:"r4", name:"Leetify", url:"https://leetify.com/", desc:"CS 对局数据复盘", icon:"🧰", category:"游戏", level:1, created_at:new Date().toISOString() },
+        { id:"r5", name:"Kaggle", url:"https://www.kaggle.com/", desc:"数据集与 Notebook 实战", icon:"📊", category:"学习", level:2, created_at:new Date().toISOString() },
+        { id:"r6", name:"scikit-learn 用户指南", url:"https://scikit-learn.org/stable/user_guide.html", desc:"建模流程与调参官方教程", icon:"🧮", category:"学习", level:3, created_at:new Date().toISOString() },
+        { id:"r7", name:"内网笔记索引", url:"#/post/deep-private-log", desc:"只有我能进的入口", icon:"🗝️", category:"私人", level:4, created_at:new Date().toISOString() }
+      ]
+    };
+  },
+  init(){ let d = this.read(); if(!d){ d = this.seed(); this.write(d); } return d; },
+  save(d){ this.write(d); }
 };
 
-/* ---------- 文章：往数组最前面加一条就是最新文章 ---------- */
-const POSTS = [
-  {
-    slug: "hello-cyber-room",
-    title: "建站日记 001：为什么我还要一个自己的网站",
-    date: "2026-12-28",
-    tags: ["随笔", "建站"],
-    excerpt: "社交平台上的内容属于平台，只有自己域名（哪怕是别人给的链接）上的内容才真正属于自己。",
-    body: `
-第一次正经把自己的东西搬到「一个网址」下面。
-
-起因很简单：笔记散在三个 App 里，收藏夹里的链接越存越多，每次想找一篇当时看过的文章都要翻半天。于是干脆自己做一个——**一个入口，放我写的东西，也放我攒的资源**。
-
-## 这个站有什么
-
-- **首页**：一眼看完我是谁、最近在干嘛
-- **博客**：写长一点的思考，支持标签和草稿
-- **资源**：按「学习 / 工具 / 游戏 / 灵感」分类的链接库，可搜索
-- **留言板**：留下点什么，哪怕只是打个招呼
-
-## 技术选择：故意做得土一点
-
-整站只有一个 HTML 文件，CSS 和 JS 全部内联，没有框架、没有构建、没有依赖。理由有三个：
-
-1. 打开快，断网也能看
-2. 十年后它还能跑
-3. 想改一个字，直接改一个字
-
-> 千禧年的个人主页，本质是「我家大门常打开」。现在轮到我装修一次了。
-
-## 下一步
-
-- 给文章加上目录和上一篇/下一篇（已经有了）
-- 攒够十篇之后做年度归档
-- 把 CS2 的配置和帧率数据做成一个小面板
-
-如果你也在犹豫要不要建站：**先发布一个丑的**。丑但存在，永远好过漂亮但停在草稿里。
-`
+const DB = {
+  data: null,
+  async init(){
+    if (S.mode === "local") { DB.data = LocalDB.init(); return; }
   },
-  {
-    slug: "cs2-fps-tuning",
-    title: "CS2 帧率优化笔记：从飘忽到稳定",
-    date: "2026-12-20",
-    tags: ["游戏", "性能"],
-    excerpt: "16G 内存的游戏本，如何在 5E 上把帧率压稳，减少卡顿和输入延迟。",
-    body: `
-打 CS2 最烦的不是帧数低，是**帧数在跳**。一阵 240 一阵 90，手感直接崩掉。
-
-## 先定位：是 GPU 瓶颈还是 CPU 瓶颈
-
-用 MSI Afterburner 看两条曲线：
-
-- GPU 占用 **长期 95% 以上** → 画质/分辨率压得太高，降特效
-- GPU 占用 **只有 50~70%，但帧数上不去，CPU 单核吃满** → 典型 CPU 瓶颈
-
-CS2 是重度单核依赖 + 吃内存带宽的游戏，这两点比显卡更关键。
-
-## 我这台本的调整顺序
-
-1. **电源模式**：插电 + 高性能，禁用电池下的省电限频
-2. **关闭后台大户**：浏览器多标签、录屏软件、杀毒实时扫描、Windows 游戏录制（Game Bar）
-3. **显存和内存**：16G 物理内存时关掉不必要的启动项，避免爆内存后走交换
-4. **画面设置**：分辨率保持原生缩放，阴影/模型细节降一档，抗锯齿用 2x MSAA 以下
-5. **驱动**：显卡驱动保持较新版本，但别追首发，出问题及时回滚
-
-## 几个常见误区
-
-- 一味追求 \`fps_max 0\`：帧数拉满但 1% low 很丑，不如锁一个稳定值
-- 把游戏放到机械盘：加载慢还没事，卡顿来源往往是后台 IO
-- 关闭超线程：CS2 上多数情况收益不明显，反而影响后台
-
-> 判断标准只有一个：**1% low 帧率**。平均帧只是好看，1% low 才是手感。
-
-## 记下来的结论
-
-稳定性 > 峰值。宁可锁 180 稳定，也不要 240 飘成 120。
-`
+  /* --- 鉴权 --- */
+  async getUser(){
+    if (S.mode === "local") return LocalDB.init().session;
+    const { data } = await S.sb.auth.getSession();
+    if (!data.session) return null;
+    const p = await this.getProfile(data.session.user.id);
+    S.profile = p;
+    return data.session.user;
   },
-  {
-    slug: "project-cleanup",
-    title: "把课程项目收拾干净：目录、脚本、图表",
-    date: "2026-12-17",
-    tags: ["Python", "工程习惯"],
-    excerpt: "一个项目的交付质量，一半在代码，另一半在你交付时别人能不能一眼看懂。",
-    body: `
-课程项目做完只是开始，真正让人头疼的是**回头自己都看不懂**。
+  async getProfile(uid){
+    if (S.mode === "local"){
+      const d = LocalDB.init(); const acc = d.accounts.find(a=>a.id===uid);
+      return acc ? { id:acc.id, username:acc.username, role:acc.role } : null;
+    }
+    const { data, error } = await S.sb.from("profiles").select("id,username,role").eq("id", uid).maybeSingle();
+    if (error) { console.warn("profile", error.message); return { id:uid, username:"未命名", role:"member" }; }
+    return data || { id:uid, username:"未命名", role:"member" };
+  },
+  async signIn(email, pwd){
+    if (S.mode === "local"){
+      const d = LocalDB.init();
+      const acc = d.accounts.find(a => a.email === email && a.pwd === pwd);
+      if (!acc) throw new Error("邮箱或密码不对（演示账号见提示）");
+      d.session = acc.id; LocalDB.save(d);
+      S.profile = { id:acc.id, username:acc.username, role:acc.role };
+      S.user = { id:acc.id, email:acc.email };
+      return;
+    }
+    const { data, error } = await S.sb.auth.signInWithPassword({ email, password: pwd });
+    if (error) throw new Error(error.message.includes("Invalid login") ? "邮箱或密码不对" : error.message);
+    S.user = data.user; S.profile = await this.getProfile(data.user.id);
+  },
+  async signUp(email, pwd, username){
+    if (S.mode === "local"){
+      const d = LocalDB.init();
+      if (d.accounts.some(a => a.email === email)) throw new Error("这个邮箱已经注册过了");
+      if (pwd.length < 6) throw new Error("密码至少 6 位");
+      const acc = { id:"u-"+Date.now(), email, pwd, username: username || email.split("@")[0], role: d.accounts.length ? "member" : "admin", created_at:new Date().toISOString() };
+      d.accounts.push(acc); d.session = acc.id; LocalDB.save(d);
+      S.profile = { id:acc.id, username:acc.username, role:acc.role };
+      S.user = { id:acc.id, email:acc.email };
+      return "ok";
+    }
+    const { data, error } = await S.sb.auth.signUp({ email, password: pwd, options:{ data:{ username: username || email.split("@")[0] } } });
+    if (error) throw new Error(error.message);
+    if (!data.session) return "confirm";   // 需要邮箱验证
+    S.user = data.user; S.profile = await this.getProfile(data.user.id);
+    return "ok";
+  },
+  async signOut(){
+    if (S.mode === "local"){ const d = LocalDB.init(); d.session = null; LocalDB.save(d); }
+    else await S.sb.auth.signOut();
+    S.user = null; S.profile = null;
+  },
+  /* --- 内容 --- */
+  async loadPosts(){
+    if (S.mode === "local") return LocalDB.init().posts.slice().sort((a,b)=> b.created_at.localeCompare(a.created_at));
+    const { data, error } = await S.sb.from("posts").select("*").order("created_at",{ascending:false});
+    if (error) { console.warn(error.message); return []; }
+    return data || [];
+  },
+  async loadResources(){
+    if (S.mode === "local") return LocalDB.init().resources.slice();
+    const { data, error } = await S.sb.from("resources").select("*").order("created_at",{ascending:false});
+    if (error) { console.warn(error.message); return []; }
+    return data || [];
+  },
+  async savePost(p){
+    if (S.mode === "local"){
+      const d = LocalDB.init();
+      if (p.id){ const i = d.posts.findIndex(x=>x.id===p.id); d.posts[i] = {...d.posts[i], ...p, updated_at:new Date().toISOString()}; }
+      else { d.posts.unshift({...p, id:"p-"+Date.now(), created_at:new Date().toISOString(), updated_at:new Date().toISOString()}); }
+      LocalDB.save(d); return;
+    }
+    const row = { slug:p.slug, title:p.title, excerpt:p.excerpt, body:p.body, tags:p.tags, level:p.level, published:p.published !== false, author_id:S.user ? S.user.id : null };
+    if (p.id){ const { error } = await S.sb.from("posts").update(row).eq("id", p.id); if (error) throw new Error(error.message); }
+    else { const { error } = await S.sb.from("posts").insert(row); if (error) throw new Error(error.message); }
+  },
+  async deletePost(id){
+    if (S.mode === "local"){ const d = LocalDB.init(); d.posts = d.posts.filter(x=>x.id!==id); LocalDB.save(d); return; }
+    const { error } = await S.sb.from("posts").delete().eq("id", id); if (error) throw new Error(error.message);
+  },
+  async saveResource(r){
+    if (S.mode === "local"){
+      const d = LocalDB.init();
+      if (r.id){ const i = d.resources.findIndex(x=>x.id===r.id); d.resources[i] = {...d.resources[i], ...r}; }
+      else d.resources.unshift({...r, id:"r-"+Date.now(), created_at:new Date().toISOString()});
+      LocalDB.save(d); return;
+    }
+    const row = { name:r.name, url:r.url, desc:r.desc, icon:r.icon, category:r.category, level:r.level };
+    if (r.id){ const { error } = await S.sb.from("resources").update(row).eq("id", r.id); if (error) throw new Error(error.message); }
+    else { const { error } = await S.sb.from("resources").insert(row); if (error) throw new Error(error.message); }
+  },
+  async deleteResource(id){
+    if (S.mode === "local"){ const d = LocalDB.init(); d.resources = d.resources.filter(x=>x.id!==id); LocalDB.save(d); return; }
+    const { error } = await S.sb.from("resources").delete().eq("id", id); if (error) throw new Error(error.message);
+  },
+  async loadUsers(){
+    if (S.mode === "local"){
+      const d = LocalDB.init();
+      return d.accounts.map(a => ({ id:a.id, username:a.username, email:a.email, role:a.role, created_at:a.created_at }));
+    }
+    const { data, error } = await S.sb.from("profiles").select("id,username,role,created_at").order("created_at");
+    if (error) { console.warn(error.message); return []; }
+    return data || [];
+  },
+  async setRole(uid, role){
+    if (S.mode === "local"){ const d = LocalDB.init(); const a = d.accounts.find(x=>x.id===uid); if(a) a.role = role; LocalDB.save(d); return; }
+    const { error } = await S.sb.from("profiles").update({ role }).eq("id", uid); if (error) throw new Error(error.message);
+  }
+};
 
-## 目录先分家
-
-\`\`\`
-project/
-├── data/          # 原始数据（只读，永不修改）
-├── processed/     # 预处理后的中间结果
-├── src/           # 可复用脚本，一个文件一件事
-├── notebooks/     # 探索性分析，命名带日期
-├── figures/       # 导出的图，文件名说明内容
-└── README.md      # 怎么跑、跑出什么
-\`\`\`
-
-规则只有一条：**原始数据永远不覆盖**。所有处理结果写到另一个目录，随时能重跑。
-
-## 脚本：函数化 + 可配置
-
-不要让路径和参数散落在代码里。顶部一个 \`CONFIG\` 字典：
-
-\`\`\`python
-CONFIG = {
-    "raw_dir": "data/",
-    "out_dir": "processed/",
-    "fs": 5000,
-    "window": 64,
+/* =======================================================================
+   2. 启动
+   ======================================================================= */
+async function boot(){
+  if (CFG){
+    try {
+      const mod = await import("https://fastly.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+      S.sb = mod.createClient(CFG.url, CFG.key, { auth:{ persistSession:true, autoRefreshToken:true } });
+    } catch(e){
+      console.error("supabase load failed", e);
+      S.mode = "local";
+    }
+  }
+  if (!CFG) $("#banner").style.display = "block";
+  try {
+    S.user = await DB.getUser();
+  } catch(e){ console.warn(e); }
+  await refreshData();
+  S.loaded = true;
+  render();
+  if (CFG && S.sb){
+    S.sb.auth.onAuthStateChange(async (_evt, session) => {
+      S.user = session ? session.user : null;
+      S.profile = session ? await DB.getProfile(session.user.id) : null;
+      await refreshData();
+      render();
+    });
+  }
+  $("#yr").textContent = new Date().getFullYear();
+  $("#footname").textContent = S.profile ? S.profile.username : "qiuxuqing";
+  makeBubbles();
 }
-\`\`\`
+async function refreshData(){
+  try {
+    const [p, r] = await Promise.all([DB.loadPosts(), DB.loadResources()]);
+    S.posts = p; S.resources = r;
+    if (myLevel() >= 4) S.users = await DB.loadUsers();
+  } catch(e){ console.warn(e); }
+}
 
-这样换数据集只改一行，不用满文件搜索 \`C:/Users/...\`。
+/* =======================================================================
+   3. 路由
+   ======================================================================= */
+window.addEventListener("hashchange", ()=>{ render(); });
+function route(){ return location.hash || "#/"; }
 
-## 图表：每张图都要回答一个问题
+function render(){
+  renderMenu();
+  const h = route();
+  const [, page, arg] = h.split("/");
+  if (!S.loaded) { app.innerHTML = `<div class="wrap" style="padding:140px 0;color:#8fb3c9">正在下潜…</div>`; return; }
+  if (page === "post" && arg) return renderPost(decodeURIComponent(arg));
+  if (page === "resources") return renderResourcesPage();
+  if (page === "admin") return renderAdmin();
+  if (page === "setup") return renderSetup();
+  return renderHome();
+}
 
-- 标题写**结论**，不是「图 3」
-- 坐标轴带单位
-- 图例不重复、不遮挡
-- 导出 PNG 至少 200dpi，方便放进报告
-
-交付时在 README 里给每张图配一句「这张图说明什么、说明了有什么价值」，评分和答辩都会轻松很多。
-`
-  },
-  {
-    slug: "api-debug-checklist",
-    title: "接口调不通时，我一般先查这五件事",
-    date: "2026-12-10",
-    tags: ["折腾", "工具"],
-    excerpt: "HTTPS 打到 HTTP、Base URL 带不带 /v1、Key 有没有空格——90% 的问题都在这几条里。",
-    body: `
-配 API 的时候，报错信息往往极其含糊：「连接失败」「请求被拒绝」。下面是我自己的排查顺序。
-
-## 1. 协议对不对
-
-最常见的坑：客户端默认发 **HTTPS**，而目标地址只支持 **HTTP**（或者反过来）。把 base URL 的协议写清楚，别让程序猜。
-
-## 2. Base URL 到底要不要带版本号
-
-有的服务是 \`https://xxx.com\`，请求时自己拼 \`/v1/chat/completions\`；
-有的直接给 \`https://xxx.com/v1\`。
-两种混用就会出现 \`/v1/v1/...\` 这种 404。
-
-## 3. Key 的细节
-
-- 前后空格、换行（从网页复制最容易带上）
-- 有没有 \`Bearer \` 前缀，前缀和 Key 之间是一个空格
-- Key 是否过期 / 额度是否用完
-
-## 4. 网络层
-
-\`\`\`bash
-curl -I https://目标地址
-\`\`\`
-
-能通再谈业务逻辑。DNS 污染、代理没生效、公司网络拦截，都会表现成「连不上」。
-
-## 5. 用最小请求验证
-
-先只发一条最短的、不流式的请求，确认 200 再加参数。**一次只改一个变量**，否则永远不知道是哪个改动救了命。
-
-> 调试的本质不是猜，是缩小范围。
-`
+function renderMenu(){
+  const h = route();
+  const items = [
+    ["#/", "冰山"],
+    ["#/resources", "资源"],
+    ["#/setup", "接入说明"]
+  ];
+  let html = items.map(([r,l]) => `<a href="${r}" class="${h===r?'on':''}">${l}</a>`).join("");
+  if (myLevel() >= 4) html += `<a href="#/admin" class="${h==='#/admin'?'on':''}">控制台</a>`;
+  if (S.profile){
+    html += `<div class="who"><span class="av">${esc((S.profile.username||"?")[0])}</span>${esc(S.profile.username)}<span class="role ${myRole()}">${ROLES[myRole()].name}</span></div>`;
+    html += `<button class="btn sm ghost" onclick="doLogout()">退出</button>`;
+  } else {
+    html += `<button class="btn sm solid" onclick="openMask('login')">登录 / 注册</button>`;
   }
-];
+  $("#menu").innerHTML = html;
+}
 
-/* ---------- 资源库：分类随意改，item 加一条就多一个卡片 ---------- */
-const RESOURCES = [
-  // 学习
-  { cat: "学习", ico: "📘", name: "MDN Web Docs", url: "https://developer.mozilla.org/zh-CN/", desc: "前端最权威的文档，HTML/CSS/JS 查这里就够", host: "developer.mozilla.org" },
-  { cat: "学习", ico: "🐍", name: "Python 官方文档", url: "https://docs.python.org/zh-cn/3/", desc: "标准库与语法参考，中文版同步", host: "docs.python.org" },
-  { cat: "学习", ico: "📊", name: "Kaggle", url: "https://www.kaggle.com/", desc: "数据集 + Notebook 实战，学建模最快的地方", host: "kaggle.com" },
-  { cat: "学习", ico: "🧮", name: "scikit-learn 用户指南", url: "https://scikit-learn.org/stable/user_guide.html", desc: "机器学习流程、交叉验证、调参的官方教程", host: "scikit-learn.org" },
-  { cat: "学习", ico: "🎓", name: "Coursera", url: "https://www.coursera.org/", desc: "系统课程，适合补理论和证书", host: "coursera.org" },
+/* =======================================================================
+   4. 视图：冰山首页
+   ======================================================================= */
+const BERG_SVG = `
+<svg class="berg" viewBox="0 0 300 470" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <clipPath id="bc"><path d="M150 18 L196 84 L228 104 L246 152 L228 214 L252 272 L218 334 L172 404 L136 414 L92 356 L72 276 L96 208 L58 152 L86 96 Z"/></clipPath>
+    <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9f2ff"/></linearGradient>
+    <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9e7ff"/><stop offset="1" stop-color="#5ec7ef"/></linearGradient>
+    <linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f9dcb"/><stop offset="1" stop-color="#156a92"/></linearGradient>
+    <linearGradient id="g4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d4661"/><stop offset="1" stop-color="#041a2b"/></linearGradient>
+  </defs>
+  <g clip-path="url(#bc)">
+    <rect x="0" y="0" width="300" height="104" fill="url(#g1)"/>
+    <rect x="0" y="104" width="300" height="112" fill="url(#g2)"/>
+    <rect x="0" y="216" width="300" height="120" fill="url(#g3)"/>
+    <rect x="0" y="336" width="300" height="140" fill="url(#g4)"/>
+  </g>
+  <path d="M150 18 L196 84 L228 104 L246 152 L228 214 L252 272 L218 334 L172 404 L136 414 L92 356 L72 276 L96 208 L58 152 L86 96 Z" stroke="rgba(159,228,255,.55)" stroke-width="1.2"/>
+  <line x1="18" y1="104" x2="286" y2="104" stroke="#7fe3ff" stroke-width="1.4" stroke-dasharray="5 5"/>
+  <line x1="18" y1="216" x2="286" y2="216" stroke="rgba(127,227,255,.28)" stroke-dasharray="3 6"/>
+  <line x1="18" y1="336" x2="286" y2="336" stroke="rgba(127,227,255,.20)" stroke-dasharray="3 6"/>
+  <text class="lbl" x="246" y="98" text-anchor="end">0m</text>
+  <text class="lbl" x="246" y="210" text-anchor="end">−40m</text>
+  <text class="lbl" x="246" y="330" text-anchor="end">−120m</text>
+  <text class="lbl" x="246" y="452" text-anchor="end">−300m</text>
+</svg>`;
 
-  // 工具
-  { cat: "工具", ico: "🎨", name: "Excalidraw", url: "https://excalidraw.com/", desc: "手绘风白板，画架构图和流程图最快", host: "excalidraw.com" },
-  { cat: "工具", ico: "🧩", name: "JSON 在线格式化", url: "https://www.json.cn/", desc: "接口返回太长时，粘进来就能看清结构", host: "json.cn" },
-  { cat: "工具", ico: "🪄", name: "Squoosh", url: "https://squoosh.app/", desc: "图片压缩，肉眼无损地把图压到十分之一", host: "squoosh.app" },
-  { cat: "工具", ico: "🔍", name: "Regex101", url: "https://regex101.com/", desc: "正则调试，实时解释每一段的含义", host: "regex101.com" },
-  { cat: "工具", ico: "🧠", name: "draw.io", url: "https://app.diagrams.net/", desc: "免费在线画图，导出 SVG 不失真", host: "app.diagrams.net" },
-  { cat: "工具", ico: "💻", name: "VS Code", url: "https://code.visualstudio.com/", desc: "主力编辑器，插件生态丰富", host: "code.visualstudio.com" },
-  { cat: "工具", ico: "🌐", name: "Can I use", url: "https://caniuse.com/", desc: "查 CSS/JS 特性在浏览器里的支持情况", host: "caniuse.com" },
+function renderHome(){
+  const visible = (arr) => arr.filter(x => (x.level || 1) <= myLevel());
+  const counts = lv => ({ posts: S.posts.filter(p=>p.level===lv).length, res: S.resources.filter(r=>r.level===lv).length });
+  app.innerHTML = `
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="kicker">// EVERYTHING BELOW IS MOST OF IT</p>
+        <h1>水面之上是<em>十分之一</em><br>其余都在深处</h1>
+        <p class="lead">这是一个按深度分层的个人站：越往下，圈子越小。公开的东西谁都能看；再往下，需要登录、需要信任、或者只有我一个人能进。</p>
+        <div class="hero-acts">
+          ${S.profile ? `<a class="btn solid" href="#/resources">进入资源库</a>` : `<button class="btn solid" onclick="openMask('reg')">注册，潜下去看看</button>`}
+          <a class="btn" href="#surface">从水面往下看 ↓</a>
+        </div>
+        <div class="stats">
+          <div><b>${S.posts.length}</b>篇内容</div>
+          <div><b>${S.resources.length}</b>个资源</div>
+          <div><b>${myLevel()}</b>当前可见层级</div>
+          <div><b>${S.mode === "cloud" ? "LIVE" : "DEMO"}</b>数据模式</div>
+        </div>
+      </div>
+      <div class="berg-box">${BERG_SVG}</div>
+    </div>
+  </section>
 
-  // 游戏
-  { cat: "游戏", ico: "🎯", name: "5E 对战平台", url: "https://www.5eplay.com/", desc: "国内 CS 对战平台，天梯与数据统计", host: "5eplay.com" },
-  { cat: "游戏", ico: "🕹️", name: "Steam", url: "https://store.steampowered.com/", desc: "游戏库、创意工坊、社区市场", host: "store.steampowered.com" },
-  { cat: "游戏", ico: "📈", name: "HLTV", url: "https://www.hltv.org/", desc: "CS 赛事、战队排名与选手数据", host: "hltv.org" },
-  { cat: "游戏", ico: "🧰", name: "Leetify", url: "https://leetify.com/", desc: "CS 对局数据复盘：预瞄、道具、站位评分", host: "leetify.com" },
-  { cat: "游戏", ico: "⚙️", name: "CS2 更新日志", url: "https://www.counter-strike.net/news/updates", desc: "版本改动第一手来源，别信二手解读", host: "counter-strike.net" },
+  <div class="depth-nav" id="dnav">
+    ${LAYERS.map(l => `<button data-go="${l.id}" onclick="scrollTo2('${l.id}')"><i></i>${l.depth}</button>`).join("")}
+  </div>
 
-  // 灵感
-  { cat: "灵感", ico: "🖼️", name: "Are.na", url: "https://www.are.na/", desc: "收藏图与想法的社区，适合建视觉资料库", host: "are.na" },
-  { cat: "灵感", ico: "✨", name: "SiteInspire", url: "https://www.siteinspire.com/", desc: "网页设计参考库，按风格筛选", host: "siteinspire.com" },
-  { cat: "灵感", ico: "📰", name: "少数派", url: "https://sspai.com/", desc: "效率工具与数字生活，中文阅读体验好", host: "sspai.com" },
-  { cat: "灵感", ico: "📺", name: "Bilibili", url: "https://www.bilibili.com/", desc: "教程与技术区，搜索比推荐好用", host: "bilibili.com" },
-  { cat: "灵感", ico: "🕸️", name: "Neocities", url: "https://neocities.org/", desc: "千禧年风格个人主页的大本营，可以逛一整天", host: "neocities.org" },
+  ${LAYERS.map(l => layerSection(l)).join("")}
+  `;
+  bindDepthNav();
+}
+function scrollTo2(id){ const el = document.getElementById(id); if (el) el.scrollIntoView({behavior:"smooth", block:"start"}); }
 
-  // AI / 接口
-  { cat: "AI", ico: "🤖", name: "豆包", url: "https://www.doubao.com/", desc: "日常问答与写作助手", host: "doubao.com" },
-  { cat: "AI", ico: "📡", name: "OpenAI API 文档", url: "https://platform.openai.com/docs", desc: "兼容接口的事实标准，参数含义都以这里为准", host: "platform.openai.com" },
-  { cat: "AI", ico: "🧪", name: "Hugging Face", url: "https://huggingface.co/", desc: "模型与数据集仓库，找开源模型的第一站", host: "huggingface.co" }
-];
+function layerSection(l){
+  const unlocked = myLevel() >= l.lv;
+  const posts = S.posts.filter(p => p.level === l.lv);
+  const res = S.resources.filter(r => r.level === l.lv);
+  const body = `
+    ${posts.length ? `<div class="grid g3" style="margin-bottom:14px">${posts.map(postCard).join("")}</div>` : (res.length ? "" : `<div class="card" style="color:#8fb3c9">这一层还空着${l.lv>=3?",等我有东西再放":""}。</div>`)}
+    ${res.length ? `<div class="grid g3">${res.map(resCard).join("")}</div>` : ""}
+  `;
+  const lockCta = l.lv === 2
+    ? (S.profile ? `<span>你的账号暂时只能看到浅层以上</span>` : `<button class="btn solid" onclick="openMask('reg')">注册 / 登录</button>`)
+    : l.lv === 3
+      ? `<span>需要「资深用户」权限，由站长授予</span>`
+      : `<span>只有站长本人能进入</span>`;
 
-/* ============================================================
-   ★★★ 以下为实现，通常不用改 ★★★
-   ============================================================ */
+  return `
+  <section class="layer l${l.lv}" id="${l.id}">
+    <div class="wrap">
+      <div class="layer-head">
+        <span class="depth-chip">${l.depth}</span>
+        <h2>${l.name}</h2>
+        <span class="req">${unlocked ? "✅ 已解锁" : "🔒 " + (l.req)}</span>
+      </div>
+      <p class="desc">${l.desc}</p>
+      ${unlocked ? body : `
+        <div class="locked">
+          <div class="blur" aria-hidden="true">
+            <div class="grid g3">
+              ${[1,2,3].map(()=>`<div class="card"><div class="meta">2026.12.20</div><h3>这一层的内容被水汽糊住了</h3><p>需要更高的权限才能看清，先看看你当前在哪一层。</p></div>`).join("")}
+            </div>
+          </div>
+          <div class="lock-over">
+            <div>
+              <svg viewBox="0 0 24 24" fill="none" stroke="#9fe4ff" stroke-width="1.6"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              <b>${l.depth} · ${l.name}</b>
+              ${lockCta}
+            </div>
+          </div>
+        </div>`}
+    </div>
+  </section>`;
+}
 
-const CATS = ["全部", ...Array.from(new Set(RESOURCES.map(r => r.cat)))];
-const NAV = [
-  { r: "#/", label: "首页" },
-  { r: "#/blog", label: "博客" },
-  { r: "#/resources", label: "资源" },
-  { r: "#/about", label: "关于" },
-  { r: "#/guestbook", label: "留言板" }
-];
+function postCard(p){
+  return `<a class="card" href="#/post/${encodeURIComponent(p.slug)}">
+    <div class="meta"><span class="lv lv${p.level}">${LAYERS[p.level-1].name}</span><span>${fmt(p.created_at)}</span>${(p.tags||[]).slice(0,2).map(t=>`<span>#${esc(t)}</span>`).join("")}</div>
+    <h3>${esc(p.title)}</h3>
+    <p>${esc(p.excerpt || String(p.body||"").replace(/[#>*`\-\n]/g," ").slice(0,80))}</p>
+  </a>`;
+}
+function resCard(r){
+  return `<a class="card" href="${esc(r.url)}" target="${String(r.url).startsWith('#')?'_self':'_blank'}" rel="noopener">
+    <div class="meta"><span class="lv lv${r.level}">${LAYERS[r.level-1].name}</span><span>${esc(r.category||"资源")}</span></div>
+    <h3>${r.icon||"🔗"} ${esc(r.name)}</h3>
+    <p>${esc(r.desc||r.url)}</p>
+  </a>`;
+}
 
-const $ = (s, el = document) => el.querySelector(s);
-const app = $("#app");
+function bindDepthNav(){
+  const btns = $$("#dnav button");
+  const ob = new IntersectionObserver(es=>{
+    es.forEach(e=>{ if(e.isIntersecting){ btns.forEach(b=>b.classList.toggle("on", b.dataset.go===e.target.id)); } });
+  }, { rootMargin:"-45% 0px -45% 0px" });
+  LAYERS.forEach(l => { const el = document.getElementById(l.id); if(el) ob.observe(el); });
+}
 
-/* ---------- 工具函数 ---------- */
-const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+/* =======================================================================
+   5. 视图：文章 / 资源页
+   ======================================================================= */
+function renderPost(slug){
+  const p = S.posts.find(x => x.slug === slug);
+  if (!p) { app.innerHTML = `<div class="post"><div class="panel">没有这篇文章，<a href="#/">回到冰山</a></div></div>`; return; }
+  if ((p.level||1) > myLevel()){
+    app.innerHTML = `<div class="post">
+      <div class="panel" style="text-align:center;padding:50px 22px">
+        <div style="font-size:34px;margin-bottom:10px">🔒</div>
+        <h2>这篇在 ${LAYERS[p.level-1].depth} 的${LAYERS[p.level-1].name}</h2>
+        <p class="sub">需要「${ROLES[p.level===4?'admin':p.level===3?'senior':'member'].name}」及以上权限才能打开。</p>
+        ${S.profile ? "" : `<button class="btn solid" onclick="openMask('login')">先登录</button>`}
+        <div style="margin-top:14px"><a class="btn ghost" href="#/">返回水面</a></div>
+      </div></div>`;
+    return;
+  }
+  app.innerHTML = `<article class="post wrap">
+    <a href="#/" style="font-size:12.5px">← 返回冰山</a>
+    <h1>${esc(p.title)}</h1>
+    <div class="meta">
+      <span class="lv lv${p.level}">${LAYERS[p.level-1].name} · ${LAYERS[p.level-1].depth}</span>
+      <span>${fmt(p.created_at)}</span>
+      ${(p.tags||[]).map(t=>`<span>#${esc(t)}</span>`).join("")}
+    </div>
+    <div class="post-body">${md(p.body||"")}</div>
+  </article>`;
+}
 
-function md(src){
-  const lines = String(src).replace(/\r/g, "").trim().split("\n");
-  const out = [];
-  let inCode = false, codeBuf = [], listType = null, listBuf = [];
-  const flushList = () => {
-    if (listBuf.length) { out.push("<" + listType + ">" + listBuf.join("") + "</" + listType + ">"); listBuf = []; listType = null; }
+function renderResourcesPage(){
+  const list = S.resources.filter(r => (r.level||1) <= myLevel());
+  const cats = ["全部", ...Array.from(new Set(list.map(r=>r.category||"资源")))];
+  app.innerHTML = `
+  <div class="wrap" style="padding:110px 0 60px">
+    <p class="kicker">// RESOURCE LIBRARY</p>
+    <h1 style="color:#fff;margin:0 0 6px;font-size:clamp(26px,4.4vw,42px)">资源库</h1>
+    <p style="color:#a9c6da;margin:0 0 20px">只显示你有权限看到的部分，共 ${list.length} 条。</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px" id="cats">
+      ${cats.map((c,i)=>`<button class="btn sm ${i===0?'solid':'ghost'}" data-cat="${esc(c)}">${esc(c)}</button>`).join("")}
+    </div>
+    <div class="grid g3" id="resgrid"></div>
+  </div>`;
+  let cat = "全部", kw = "";
+  const paint = () => {
+    const arr = list.filter(r => (cat==="全部" || (r.category||"资源")===cat) && (!kw || (r.name+r.desc+r.category).toLowerCase().includes(kw)));
+    $("#resgrid").innerHTML = arr.length ? arr.map(resCard).join("") : `<div class="card" style="color:#8fb3c9">没有匹配的资源。</div>`;
   };
-  for (const raw of lines) {
-    if (/^```/.test(raw.trim())) {
-      if (inCode) { out.push("<pre><code>" + esc(codeBuf.join("\n")) + "</code></pre>"); codeBuf = []; inCode = false; }
-      else { flushList(); inCode = true; }
-      continue;
-    }
-    if (inCode) { codeBuf.push(raw); continue; }
-    const line = raw;
-    if (!line.trim()) { flushList(); continue; }
-    let m;
-    if ((m = line.match(/^(#{1,4})\s+(.*)$/))) { flushList(); const lv = Math.min(m[1].length + 1, 5); out.push("<h" + lv + ">" + inl(m[2]) + "</h" + lv + ">"); continue; }
-    if (/^\s*([-*])\s+/.test(line) || /^\s*\d+\.\s+/.test(line)) {
-      const t = /^\s*\d+\./.test(line) ? "ol" : "ul";
-      if (listType && listType !== t) flushList();
-      listType = t;
-      listBuf.push("<li>" + inl(line.replace(/^\s*([-*]|\d+\.)\s+/, "")) + "</li>");
-      continue;
-    }
-    if (/^\s*>\s?/.test(line)) { flushList(); out.push("<blockquote>" + inl(line.replace(/^\s*>\s?/, "")) + "</blockquote>"); continue; }
-    if (/^-{3,}$/.test(line.trim())) { flushList(); out.push("<hr>"); continue; }
-    flushList();
-    out.push("<p>" + inl(line) + "</p>");
-  }
-  flushList();
-  if (inCode) out.push("<pre><code>" + esc(codeBuf.join("\n")) + "</code></pre>");
-  return out.join("\n");
+  $("#cats").addEventListener("click", e=>{
+    const b = e.target.closest("button[data-cat]"); if(!b) return;
+    cat = b.dataset.cat;
+    $$("#cats button").forEach(x=>{ x.classList.toggle("solid", x===b); x.classList.toggle("ghost", x!==b); });
+    paint();
+  });
+  paint();
+}
 
+/* =======================================================================
+   6. 控制台（管理员）
+   ======================================================================= */
+function renderAdmin(){
+  if (myLevel() < 4){
+    app.innerHTML = `<div class="wrap" style="padding:120px 0 60px"><div class="panel" style="text-align:center"><h2>这里是深层</h2><p class="sub">控制台只有管理员能进。</p><a class="btn solid" href="#/">回水面</a></div></div>`;
+    return;
+  }
+  const t = S.adminTab;
+  app.innerHTML = `<div class="wrap" style="padding:104px 0 70px">
+    <p class="kicker">// DEEP CONTROL</p>
+    <h1 style="color:#fff;margin:0 0 16px;font-size:clamp(26px,4.2vw,38px)">控制台</h1>
+    <div class="tabs">
+      <button class="tab ${t==='posts'?'on':''}" onclick="setTab('posts')">文章 ${S.posts.length}</button>
+      <button class="tab ${t==='res'?'on':''}" onclick="setTab('res')">资源 ${S.resources.length}</button>
+      <button class="tab ${t==='users'?'on':''}" onclick="setTab('users')">用户 ${S.users.length}</button>
+    </div>
+    <div id="adminBody"></div>
+  </div>`;
+  $("#adminBody").innerHTML = t==='posts' ? adminPosts() : t==='res' ? adminRes() : adminUsers();
+}
+function setTab(t){ S.adminTab = t; S.editPost = null; S.editRes = null; renderAdmin(); }
+
+function adminPosts(){
+  const e = S.editPost || {};
+  return `<div class="grid" style="grid-template-columns:1.05fr .95fr;gap:16px;align-items:start">
+    <div class="panel">
+      <h2>${e.id ? "编辑文章" : "写一篇新文章"}</h2>
+      <p class="sub">保存后立刻生效，所有有权限的访客都能看到。</p>
+      <div class="f"><label>标题</label><input class="in" id="p-title" value="${esc(e.title)}" placeholder="标题"></div>
+      <div class="row2">
+        <div class="f"><label>链接标识（slug，英文/数字/连字符）</label><input class="in" id="p-slug" value="${esc(e.slug)}" placeholder="my-new-post"></div>
+        <div class="f"><label>层级</label><select class="sel" id="p-level">
+          ${LAYERS.map(l=>`<option value="${l.lv}" ${e.level===l.lv?'selected':''}>${l.depth} ${l.name}</option>`).join("")}
+        </select></div>
+      </div>
+      <div class="f"><label>摘要（列表里显示的一句话）</label><input class="in" id="p-excerpt" value="${esc(e.excerpt)}" placeholder="一句话说清这篇讲什么"></div>
+      <div class="f"><label>标签（逗号分隔）</label><input class="in" id="p-tags" value="${esc((e.tags||[]).join(','))}" placeholder="游戏, 笔记"></div>
+      <div class="f"><label>正文（支持 # 标题、**加粗**、- 列表、&gt; 引用、\`\`\`代码块\`\`\`）</label>
+        <textarea class="ta" id="p-body" placeholder="正文…">${esc(e.body)}</textarea></div>
+      <p class="err" id="p-err"></p>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        ${e.id ? `<button class="btn ghost" onclick="S.editPost=null;renderAdmin()">取消</button>` : ""}
+        <button class="btn solid" onclick="submitPost()">${e.id ? "保存修改" : "发布"}</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>全部文章</h2><p class="sub">按时间倒序，深层内容也在这里。</p>
+      ${S.posts.length ? S.posts.map(p=>`<div class="list-item">
+        <div class="t"><b>${esc(p.title)}</b><span>${LAYERS[(p.level||1)-1].name} · ${fmt(p.created_at)}</span></div>
+        <div class="acts">
+          <button class="btn sm ghost" onclick='editPost("${p.id}")'>编辑</button>
+          <button class="btn sm ghost" onclick='delPost("${p.id}")'>删</button>
+        </div></div>`).join("") : `<p class="sub">还没有文章。</p>`}
+    </div>
+  </div>`;
+}
+function editPost(id){
+  const p = S.posts.find(x=>x.id===id); if(!p) return;
+  S.editPost = {...p};
+  renderAdmin();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+async function delPost(id){
+  if (!confirm("确定删掉这篇？（不可恢复）")) return;
+  try { await DB.deletePost(id); await refreshData(); S.editPost=null; renderAdmin(); toast("已删除"); }
+  catch(e){ toast("删除失败："+e.message); }
+}
+async function submitPost(){
+  const g = id => $("#"+id).value.trim();
+  const title = g("p-title"), slug = g("p-slug") || ("post-"+Date.now()), body = $("#p-body").value;
+  if (!title) return ($("#p-err").textContent = "标题不能为空");
+  if (!body.trim()) return ($("#p-err").textContent = "正文不能为空");
+  const payload = {
+    id: S.editPost && S.editPost.id,
+    title, slug,
+    level: parseInt(g("p-level"),10) || 1,
+    excerpt: g("p-excerpt") || body.replace(/[#>*`\-\n]/g," ").slice(0,70),
+    tags: (g("p-tags")||"").split(/[,，\s]+/).filter(Boolean),
+    body // 保留原始换行
+  };
+  try {
+    await DB.savePost(payload);
+    await refreshData(); S.editPost=null; S.adminTab="posts"; renderAdmin(); toast("已保存，已生效");
+  } catch(e){ $("#p-err").textContent = "保存失败：" + e.message; }
+}
+
+function adminRes(){
+  const e = S.editRes || {};
+  return `<div class="grid" style="grid-template-columns:1.05fr .95fr;gap:16px;align-items:start">
+    <div class="panel">
+      <h2>${e.id ? "编辑资源" : "添加资源"}</h2>
+      <p class="sub">一条链接一张卡，层级决定谁能看到。</p>
+      <div class="row2">
+        <div class="f"><label>名称</label><input class="in" id="r-name" value="${esc(e.name)}" placeholder="MDN Web Docs"></div>
+        <div class="f"><label>图标（一个 emoji）</label><input class="in" id="r-icon" value="${esc(e.icon||'🔗')}" maxlength="4"></div>
+      </div>
+      <div class="f"><label>链接</label><input class="in" id="r-url" value="${esc(e.url)}" placeholder="https://…"></div>
+      <div class="row2">
+        <div class="f"><label>分类</label><input class="in" id="r-cat" value="${esc(e.category)}" placeholder="学习 / 工具 / 游戏 …"></div>
+        <div class="f"><label>层级</label><select class="sel" id="r-level">
+          ${LAYERS.map(l=>`<option value="${l.lv}" ${e.level===l.lv?'selected':''}>${l.depth} ${l.name}</option>`).join("")}
+        </select></div>
+      </div>
+      <div class="f"><label>一句话说明</label><input class="in" id="r-desc" value="${esc(e.desc)}" placeholder="它是干嘛的"></div>
+      <p class="err" id="r-err"></p>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        ${e.id ? `<button class="btn ghost" onclick="S.editRes=null;renderAdmin()">取消</button>` : ""}
+        <button class="btn solid" onclick="submitRes()">${e.id ? "保存修改" : "添加"}</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>全部资源</h2><p class="sub">共 ${S.resources.length} 条。</p>
+      ${S.resources.map(r=>`<div class="list-item">
+        <div class="t"><b>${r.icon||"🔗"} ${esc(r.name)}</b><span>${LAYERS[r.level-1].name} · ${esc(r.category||"")}</span></div>
+        <div class="acts">
+          <button class="btn sm ghost" onclick='editRes("${r.id}")'>编辑</button>
+          <button class="btn sm ghost" onclick='delRes("${r.id}")'>删</button>
+        </div></div>`).join("")}
+    </div>
+  </div>`;
+}
+function editRes(id){ const r = S.resources.find(x=>x.id===id); if(!r) return; S.editRes={...r}; renderAdmin(); window.scrollTo({top:0,behavior:"smooth"}); }
+async function delRes(id){
+  if (!confirm("删除这条资源？")) return;
+  try { await DB.deleteResource(id); await refreshData(); S.editRes=null; renderAdmin(); toast("已删除"); }
+  catch(e){ toast("删除失败："+e.message); }
+}
+async function submitRes(){
+  const v = id => $("#"+id).value.trim();
+  const name = v("r-name"), url = v("r-url");
+  if (!name || !url) return ($("#r-err").textContent = "名称和链接都要填");
+  const payload = { id: S.editRes && S.editRes.id, name, url, icon: v("r-icon")||"🔗", category: v("r-cat")||"资源", level: parseInt(v("r-level"),10)||1, desc: v("r-desc") };
+  try { await DB.saveResource(payload); await refreshData(); S.editRes=null; renderAdmin(); toast("已保存"); }
+  catch(e){ $("#r-err").textContent = "保存失败：" + e.message; }
+}
+
+function adminUsers(){
+  return `<div class="panel">
+    <h2>用户与权限</h2>
+    <p class="sub">四层结构：访客 → 注册用户（浅层）→ 资深用户（中层）→ 管理员（深层）。改完立即生效。</p>
+    ${S.users.length ? S.users.map(u=>`<div class="list-item">
+      <div class="t"><b>${esc(u.username||"未命名")}</b><span>${esc(u.email||u.id.slice(0,8))} · 加入于 ${fmt(u.created_at)}</span></div>
+      <div class="acts">
+        <select class="sel" style="width:auto" onchange="changeRole('${u.id}', this.value)">
+          ${["member","senior","admin"].map(r=>`<option value="${r}" ${u.role===r?'selected':''}>${ROLES[r].name}</option>`).join("")}
+        </select>
+      </div></div>`).join("") : `<p class="sub">还没有数据（本地演示模式下显示演示账号）。</p>`}
+  </div>`;
+}
+async function changeRole(uid, role){
+  try { await DB.setRole(uid, role); await refreshData(); toast("权限已更新"); renderAdmin(); }
+  catch(e){ toast("失败："+e.message); }
+}
+
+/* =======================================================================
+   7. 登录 / 注册
+   ======================================================================= */
+function openMask(tab){
+  S.authTab = tab || "login";
+  switchTab(S.authTab);
+  $("#mask").classList.add("on");
+  $("#mErr").textContent = "";
+}
+function closeMask(){ $("#mask").classList.remove("on"); }
+function switchTab(t){
+  S.authTab = t;
+  $("#tabLogin").classList.toggle("on", t==="login");
+  $("#tabReg").classList.toggle("on", t==="reg");
+  $("#fName").style.display = t==="reg" ? "block" : "none";
+  $("#mTitle").textContent = t==="reg" ? "注册账号" : "登录";
+  $("#mSub").textContent = t==="reg" ? "注册后即可进入浅层" : "登录后可解锁浅层内容";
+  $("#mSubmit").textContent = t==="reg" ? "注册并登录" : "登录";
+  $("#mHint").textContent = S.mode==="local" ? "演示模式：admin@iceberg.dev / admin123" : "";
+}
+async function submitAuth(){
+  const email = $("#inEmail").value.trim();
+  const pwd = $("#inPwd").value;
+  const name = $("#inName").value.trim();
+  const err = $("#mErr"), btn = $("#mSubmit");
+  err.textContent = "";
+  if (!email || !pwd) { err.textContent = "邮箱和密码都要填"; return; }
+  btn.disabled = true; btn.textContent = "处理中…";
+  try {
+    if (S.authTab === "reg"){
+      const r = await DB.signUp(email, pwd, name);
+      if (r === "confirm"){ err.textContent = "注册成功，请去邮箱点确认链接后再登录"; btn.disabled=false; switchTab("login"); return; }
+      toast("注册成功，欢迎下潜");
+    } else {
+      await DB.signIn(email, pwd);
+      toast("已登录");
+    }
+    await refreshData();
+    closeMask(); render();
+    $("#inPwd").value = "";
+  } catch(e){
+    err.textContent = e.message || "出错了";
+  } finally {
+    btn.disabled = false;
+    btn.textContent = S.authTab==="reg" ? "注册并登录" : "登录";
+  }
+}
+async function doLogout(){
+  await DB.signOut(); await refreshData(); render(); toast("已退出，回到水面");
+  if (route() === "#/admin") go("#/");
+}
+function fillDemo(){ go("#/"); openMask("login"); $("#inEmail").value="admin@iceberg.dev"; $("#inPwd").value="admin123"; }
+
+/* =======================================================================
+   8. 接入说明页
+   ======================================================================= */
+function renderSetup(){
+  app.innerHTML = `<div class="wrap" style="padding:110px 0 70px">
+    <p class="kicker">// CONNECT A BACKEND</p>
+    <h1 style="color:#fff;margin:0 0 8px;font-size:clamp(26px,4.4vw,40px)">5 分钟接入 Supabase</h1>
+    <p style="color:#a9c6da;max-width:760px;margin:0 0 24px">现在是 ${S.mode==='cloud'?'<b style="color:#b8ffcf">已连接</b>':'<b style="color:#ffd166">本地演示</b>'} 模式。接入后才有真正的注册、登录和多设备同步。</p>
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:16px;align-items:start">
+      <div class="panel">
+        <h2>1 · 建项目</h2>
+        <ol style="padding-left:20px;color:#bcd9ea;font-size:13.5px;line-height:2">
+          <li>打开 <a href="https://supabase.com/dashboard" target="_blank">supabase.com</a>，用 GitHub 账号登录</li>
+          <li>New project → 名字随便（iceberg），数据库密码记一下，区域选 Singapore 或 Tokyo</li>
+          <li>等 2 分钟初始化完成</li>
+        </ol>
+        <h2 style="margin-top:18px">2 · 建表</h2>
+        <p style="color:#bcd9ea;font-size:13.5px">左侧 SQL Editor → New query → 粘贴仓库里的 <code style="font-family:VT323;font-size:16px">supabase-setup.sql</code> → Run。</p>
+        <h2 style="margin-top:18px">3 · 关邮箱确认</h2>
+        <p style="color:#bcd9ea;font-size:13.5px">Authentication → Sign In / Providers → Email → 关掉 <b>Confirm email</b>，否则注册后要收邮件才能登录。</p>
+      </div>
+      <div class="panel">
+        <h2>4 · 拿两个值</h2>
+        <p style="color:#bcd9ea;font-size:13.5px">Project Settings → API：<br>· <b>Project URL</b>（https://xxx.supabase.co）<br>· <b>anon public key</b></p>
+        <p class="hint">anon key 是公开的，放在前端是正常做法；真正的安全由数据库的 RLS 策略保证，密钥不会被用来越权。</p>
+        <h2 style="margin-top:18px">5 · 填进配置文件</h2>
+        <p style="color:#bcd9ea;font-size:13.5px">仓库里有一个 <code style="font-family:VT323;font-size:16px">supa-config.js</code>，把两个值填进去提交即可：</p>
+        <pre style="background:#031420;border:1px solid var(--line);border-radius:10px;padding:14px;font-family:VT323,monospace;font-size:16px;color:#bfefff;overflow:auto">window.SUPA = {
+  url: "https://xxxx.supabase.co",
+  key: "eyJhbGciOi..."
+};</pre>
+        <p style="color:#bcd9ea;font-size:13.5px">或者把这两个值发我，我替你提交。</p>
+        <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn gold" onclick="copySQL()">复制建表 SQL</button>
+          <a class="btn ghost" href="https://supabase.com/dashboard" target="_blank">去 Supabase</a>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+function copySQL(){
+  const sql = SQL_SETUP;
+  navigator.clipboard.writeText(sql).then(()=>toast("SQL 已复制")).catch(()=>{
+    const ta = document.createElement("textarea"); ta.value = sql; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); toast("SQL 已复制"); } catch(e){ toast("复制失败，请到仓库里取"); }
+    ta.remove();
+  });
+}
+const SQL_SETUP = `-- ICEBERG · Supabase 初始化脚本
+create extension if not exists pgcrypto;
+
+-- 1. 用户档案（角色）
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  username text,
+  role text not null default 'member' check (role in ('member','senior','admin')),
+  created_at timestamptz not null default now()
+);
+
+-- 2. 内容表
+create table if not exists public.posts (
+  id uuid primary key default gen_random_uuid(),
+  slug text unique not null,
+  title text not null,
+  excerpt text,
+  body text,
+  tags text[] default '{}',
+  level int not null default 1 check (level between 1 and 4),
+  published boolean not null default true,
+  author_id uuid references auth.users(id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.resources (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  url text not null,
+  desc text,
+  icon text default '🔗',
+  category text default '资源',
+  level int not null default 1 check (level between 1 and 4),
+  created_at timestamptz not null default now()
+);
+
+-- 3. 权限辅助函数
+create or replace function public.my_role() returns text
+language sql stable security definer set search_path = public as $$
+  select coalesce((select role from public.profiles where id = auth.uid()), 'member');
+$$;
+
+create or replace function public.role_level(r text) returns int
+language sql immutable as $$
+  select case r when 'admin' then 4 when 'senior' then 3 else 2 end;
+$$;
+
+create or replace function public.my_level() returns int
+language sql stable security definer set search_path = public as $$
+  select public.role_level(public.my_role());
+$$;
+
+-- 4. 注册时自动建档案；第一个注册的人自动成为管理员
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.profiles (id, username, role)
+  values (
+    new.id,
+    coalesce(new.raw_user_meta_data->>'username', split_part(new.email,'@',1)),
+    case when (select count(*) from public.profiles) = 0 then 'admin' else 'member' end
+  );
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- 5. RLS
+alter table public.profiles enable row level security;
+alter table public.posts enable row level security;
+alter table public.resources enable row level security;
+
+drop policy if exists "profile self" on public.profiles;
+create policy "profile self" on public.profiles for select
+  using (id = auth.uid() or public.my_role() = 'admin');
+
+drop policy if exists "profile admin update" on public.profiles;
+create policy "profile admin update" on public.profiles for update
+  using (public.my_role() = 'admin') with check (public.my_role() = 'admin');
+
+-- 文章：按层级读，管理员写
+drop policy if exists "posts read by level" on public.posts;
+create policy "posts read by level" on public.posts for select
+  using (published = true and level <= (case when auth.uid() is null then 1 else public.my_level() end));
+
+drop policy if exists "posts admin write" on public.posts;
+create policy "posts admin write" on public.posts for all
+  using (public.my_role() = 'admin') with check (public.my_role() = 'admin');
+
+-- 资源：同上
+drop policy if exists "res read by level" on public.resources;
+create policy "res read by level" on public.resources for select
+  using (level <= (case when auth.uid() is null then 1 else public.my_level() end));
+
+drop policy if exists "res admin write" on public.resources;
+create policy "res admin write" on public.resources for all
+  using (public.my_role() = 'admin') with check (public.my_role() = 'admin');
+
+-- 6. 示例内容
+insert into public.posts (slug,title,excerpt,body,tags,level)
+values ('why-iceberg','为什么把网站做成一座冰山','露在水面的只是十分之一。',
+'大部分个人网站把一切都摊在首页。\n\n我想反过来：水面之上只放最该被看见的一点点。',
+array['建站','设计'],1)
+on conflict (slug) do nothing;
+`;
+
+/* =======================================================================
+   9. Markdown 渲染（子集）
+   ======================================================================= */
+function md(src){
+  const lines = String(src).replace(/\r/g,"").split("\n");
+  const out = []; let inCode=false, codeBuf=[], listType=null, listBuf=[];
+  const flush = () => { if(listBuf.length){ out.push("<"+listType+">"+listBuf.join("")+"</"+listType+">"); listBuf=[]; listType=null; } };
+  for (const raw of lines){
+    if (/^```/.test(raw.trim())){
+      if (inCode){ out.push("<pre><code>"+esc(codeBuf.join("\n"))+"</code></pre>"); codeBuf=[]; inCode=false; }
+      else { flush(); inCode=true; }
+      continue;
+    }
+    if (inCode){ codeBuf.push(raw); continue; }
+    const line = raw;
+    if (!line.trim()){ flush(); continue; }
+    let m;
+    if ((m = line.match(/^(#{1,4})\s+(.*)$/))){ flush(); const lv=Math.min(m[1].length+1,5); out.push("<h"+lv+">"+inl(m[2])+"</h"+lv+">"); continue; }
+    if (/^\s*([-*])\s+/.test(line) || /^\s*\d+\.\s+/.test(line)){
+      const t = /^\s*\d+\./.test(line) ? "ol" : "ul";
+      if (listType && listType!==t) flush();
+      listType = t;
+      listBuf.push("<li>"+inl(line.replace(/^\s*([-*]|\d+\.)\s+/,""))+"</li>");
+      continue;
+    }
+    if (/^\s*>\s?/.test(line)){ flush(); out.push("<blockquote>"+inl(line.replace(/^\s*>\s?/,""))+"</blockquote>"); continue; }
+    if (/^-{3,}$/.test(line.trim())){ flush(); out.push("<hr>"); continue; }
+    flush(); out.push("<p>"+inl(line)+"</p>");
+  }
+  flush();
+  if (inCode) out.push("<pre><code>"+esc(codeBuf.join("\n"))+"</code></pre>");
+  return out.join("\n");
   function inl(s){
     s = esc(s);
-    s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
-    s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-    s = s.replace(/(^|[^*])\*([^*]+)\*/g, "$1<em>$2</em>");
-    s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+    s = s.replace(/`([^`]+)`/g,"<code>$1</code>");
+    s = s.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");
+    s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
     return s;
   }
 }
 
-const fmtDate = d => String(d).replace(/-/g, ".");
-const today = () => {
-  const t = new Date();
-  const p = n => String(n).padStart(2, "0");
-  return t.getFullYear() + "-" + p(t.getMonth() + 1) + "-" + p(t.getDate());
-};
-
-/* ---------- 本地存储：草稿 / 留言 / 访问计数 ---------- */
-const LS = {
-  get(k, d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } },
-  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
-};
-
-function drafts(){ return LS.get("cyberroom.drafts", []); }
-function allPosts(){
-  const list = drafts().map(d => Object.assign({ draft: true }, d));
-  return list.concat(POSTS);
-}
-function findPost(slug){ return allPosts().find(p => p.slug === slug); }
-
-/* ---------- 导航 ---------- */
-function renderNav(route){
-  $("#nav").innerHTML = NAV.map(n => {
-    const active = (n.r === "#/" ? route === "#/" || route === "" : route.startsWith(n.r)) ? " active" : "";
-    return '<a href="' + n.r + '" class="' + active.trim() + '">' + n.label + "</a>";
-  }).join("");
-}
-
-/* ---------- 路由 ---------- */
-function go(h){ location.hash = h; }
-
-function router(){
-  const hash = location.hash || "#/";
-  window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
-  renderNav(hash);
-  if (hash.startsWith("#/blog/")) {
-    const slug = decodeURIComponent(hash.slice(7));
-    renderPost(slug);
-  } else if (hash.startsWith("#/blog")) {
-    renderBlog();
-  } else if (hash.startsWith("#/resources")) {
-    renderResources();
-  } else if (hash.startsWith("#/about")) {
-    renderAbout();
-  } else if (hash.startsWith("#/guestbook")) {
-    renderGuestbook();
-  } else {
-    renderHome();
+/* =======================================================================
+   10. 气泡
+   ======================================================================= */
+function makeBubbles(){
+  const box = $("#bubbles"); if(!box) return;
+  let html = "";
+  for (let i=0;i<18;i++){
+    const s = 3 + Math.random()*9;
+    html += `<i style="left:${Math.random()*100}%;width:${s}px;height:${s}px;--dx:${(Math.random()*60-30)}px;animation-duration:${12+Math.random()*16}s;animation-delay:${-Math.random()*20}s"></i>`;
   }
-}
-window.addEventListener("hashchange", router);
-
-/* ---------- 视图：首页 ---------- */
-function renderHome(){
-  const posts = allPosts().slice(0, 3);
-  const picks = RESOURCES.filter(r => ["Excalidraw", "Leetify", "Kaggle", "Neocities", "Squoosh", "5E 对战平台"].includes(r.name)).slice(0, 6);
-  app.innerHTML = `
-  <section class="hero">
-    <div class="wrap hero-in">
-      <div>
-        <p class="kicker">// WELCOME TO MY HOMEPAGE</p>
-        <h1 class="title chrome">${esc(SITE.title)}<span class="sm">${esc(SITE.tagline)}</span></h1>
-        <p class="hero-sub">${esc(SITE.intro)}</p>
-        <div class="hero-acts">
-          <a class="btn pink" href="#/blog">▶ 进入博客</a>
-          <a class="btn" href="#/resources">▤ 资源库</a>
-          <a class="btn ghost" href="#/about">关于我</a>
-        </div>
-        <div class="badges">
-          <span class="badge b1">ONLINE<br>24/7</span>
-          <span class="badge b2">Y2K<br>STYLE</span>
-          <span class="badge b3">NO<br>FRAMEWORK</span>
-          <span class="badge b4">SINCE<br>${esc(SITE.since)}</span>
-          <span class="badge">${esc(SITE.handle)}</span>
-        </div>
-      </div>
-      <div class="orb-wrap">
-        <div class="orb"></div>
-        <div class="orb-cap">CORE // SYSTEM</div>
-      </div>
-    </div>
-    <div class="ticker">
-      <div class="ticker-run">
-        <span>★ 欢迎来到 ${esc(SITE.title)} ★ 这里有 ${allPosts().length} 篇文章、${RESOURCES.length} 个资源链接 ★ 最近更新：${fmtDate(allPosts()[0] ? allPosts()[0].date : today())} ★ 留言板开放中，欢迎留下足迹 ★ 本站纯手写 HTML，无广告无追踪 ★&nbsp;</span>
-        <span>★ 欢迎来到 ${esc(SITE.title)} ★ 这里有 ${allPosts().length} 篇文章、${RESOURCES.length} 个资源链接 ★ 最近更新：${fmtDate(allPosts()[0] ? allPosts()[0].date : today())} ★ 留言板开放中，欢迎留下足迹 ★ 本站纯手写 HTML，无广告无追踪 ★&nbsp;</span>
-      </div>
-    </div>
-  </section>
-
-  <div class="wrap page">
-    <div class="grid g-side">
-      <div>
-        <section class="sec">
-          <h2 class="sect-title">最新文章 <span class="code">/ latest posts</span></h2>
-          <div class="grid">
-            ${posts.map(postCard).join("")}
-          </div>
-          <div style="margin-top:14px"><a class="btn ghost" href="#/blog">查看全部 ${allPosts().length} 篇 →</a></div>
-        </section>
-
-        <section class="sec">
-          <h2 class="sect-title">精选资源 <span class="code">/ bookmarks</span></h2>
-          <div class="res-grid">
-            ${picks.map(resCard).join("")}
-          </div>
-          <div style="margin-top:14px"><a class="btn ghost" href="#/resources">进入资源库 →</a></div>
-        </section>
-      </div>
-
-      <aside>
-        <div class="card inset" style="margin-bottom:16px">
-          <h2 class="sect-title" style="font-size:16px">NOW <span class="code">状态</span></h2>
-          <ul class="now-list">
-            ${SITE.now.map(n => `<li><span class="k">${esc(n.k)}</span><b>${esc(n.v)}</b></li>`).join("")}
-          </ul>
-        </div>
-        <div class="card inset" style="margin-bottom:16px">
-          <h2 class="sect-title" style="font-size:16px">站点统计</h2>
-          <ul class="now-list">
-            <li><span class="k">文章</span><b>${allPosts().length} 篇</b></li>
-            <li><span class="k">资源</span><b>${RESOURCES.length} 条</b></li>
-            <li><span class="k">分类</span><b>${CATS.length - 1} 个</b></li>
-            <li><span class="k">位置</span><b>${esc(SITE.location)}</b></li>
-          </ul>
-        </div>
-        <div class="card inset">
-          <h2 class="sect-title" style="font-size:16px">找到我</h2>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            ${SITE.links.map(l => `<a class="btn ghost" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("")}
-          </div>
-        </div>
-      </aside>
-    </div>
-  </div>`;
+  box.innerHTML = html;
 }
 
-function postCard(p){
-  return `<a class="post-card" href="#/blog/${encodeURIComponent(p.slug)}">
-    <h3>${esc(p.title)}</h3>
-    <p>${esc(p.excerpt || (p.body || "").replace(/[#>*`\-\n]/g, "").slice(0, 90))}</p>
-    <div class="post-meta">
-      <span>${fmtDate(p.date)}</span>
-      ${(p.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join("")}
-      ${p.draft ? '<span class="draft-pill">DRAFT</span>' : ""}
-    </div>
-  </a>`;
-}
-
-function resCard(r){
-  return `<a class="res" href="${esc(r.url)}" target="_blank" rel="noopener">
-    <div class="res-top"><span class="res-ico">${r.ico || "🔗"}</span><b>${esc(r.name)}</b><span class="arr">↗</span></div>
-    <p>${esc(r.desc)}</p>
-    <span class="res-host">${esc(r.host || r.url)}</span>
-  </a>`;
-}
-
-/* ---------- 视图：博客列表 ---------- */
-let activeTag = "全部";
-function renderBlog(){
-  const posts = allPosts();
-  const tags = ["全部", ...Array.from(new Set(posts.flatMap(p => p.tags || [])))];
-  const list = activeTag === "全部" ? posts : posts.filter(p => (p.tags || []).includes(activeTag));
-  app.innerHTML = `
-  <div class="wrap page">
-    <div style="display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:6px">
-      <h1 class="chrome" style="margin:0;font-size:clamp(30px,5vw,52px);font-weight:900">BLOG</h1>
-      <span class="mono" style="color:var(--dim);margin-bottom:8px">${posts.length} posts / ${tags.length - 1} tags</span>
-      <button class="btn pink" style="margin-left:auto" onclick="openModal()">＋ 写一篇</button>
-    </div>
-    <p style="color:#9aa7ce;margin:0 0 20px">想到什么写什么，按时间倒序排列。</p>
-    <div class="res-toolbar" style="margin-bottom:20px">
-      ${tags.map(t => `<button class="chip ${t === activeTag ? "on" : ""}" onclick="setTag('${esc(t).replace(/'/g, "&#39;")}')">${esc(t)}</button>`).join("")}
-    </div>
-    <div class="grid">
-      ${list.length ? list.map(postCard).join("") : '<div class="card" style="color:#8a96bf">这个标签下还没有文章。</div>'}
-    </div>
-  </div>`;
-}
-function setTag(t){ activeTag = t; renderBlog(); }
-
-/* ---------- 视图：文章详情 ---------- */
-function renderPost(slug){
-  const p = findPost(slug);
-  if (!p) { app.innerHTML = '<div class="wrap page"><div class="card">找不到这篇文章，<a href="#/blog">回博客列表</a></div></div>'; return; }
-  const posts = allPosts();
-  const i = posts.findIndex(x => x.slug === p.slug);
-  const prev = posts[i + 1], next = posts[i - 1];
-  const words = (p.body || "").replace(/\s/g, "").length;
-  app.innerHTML = `
-  <div class="wrap page" style="max-width:900px">
-    <a href="#/blog" class="mono" style="color:var(--dim)">← 返回列表</a>
-    <div class="post-head">
-      <div class="post-meta">
-        <span>${fmtDate(p.date)}</span>
-        ${(p.tags || []).map(t => `<span class="tag ${t.length % 2 ? "m" : ""}">${esc(t)}</span>`).join("")}
-        <span>${words} 字</span>
-        ${p.draft ? '<span class="draft-pill">本地草稿</span>' : ""}
-      </div>
-      <h1>${esc(p.title)}</h1>
-    </div>
-    <article class="post-body">${md(p.body || "")}</article>
-    <div class="post-nav">
-      <div>${prev ? `<a class="btn ghost" href="#/blog/${encodeURIComponent(prev.slug)}">← ${esc(prev.title)}</a>` : ""}</div>
-      <div>${next ? `<a class="btn ghost" href="#/blog/${encodeURIComponent(next.slug)}">${esc(next.title)} →</a>` : ""}</div>
-    </div>
-    ${p.draft ? '<div style="margin-top:26px"><button class="btn ghost" onclick="delDraft(\'' + esc(p.slug) + '\')">删除这篇本地草稿</button></div>' : ""}
-  </div>`;
-}
-
-function delDraft(slug){
-  if (!confirm("删除这篇本地草稿？")) return;
-  const list = drafts().filter(d => d.slug !== slug);
-  LS.set("cyberroom.drafts", list);
-  go("#/blog"); router();
-}
-
-/* ---------- 视图：资源库 ---------- */
-let activeCat = "全部", q = "";
-function renderResources(){
-  app.innerHTML = `
-  <div class="wrap page">
-    <div style="display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:6px">
-      <h1 class="chrome" style="margin:0;font-size:clamp(30px,5vw,52px);font-weight:900">RESOURCES</h1>
-      <span class="mono" style="color:var(--dim);margin-bottom:8px">${RESOURCES.length} links</span>
-    </div>
-    <p style="color:#9aa7ce;margin:0 0 20px">我常用、常回访的站点，按用途分类。点卡片直接跳转。</p>
-    <div class="res-toolbar">
-      <label class="search">🔎<input id="q" placeholder="搜索名称、描述或域名…" value="${esc(q)}"></label>
-    </div>
-    <div class="res-toolbar" id="chips">
-      ${CATS.map(c => `<button class="chip ${c === activeCat ? "on" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("")}
-    </div>
-    <div class="res-grid" id="resgrid"></div>
-  </div>`;
-  $("#q").addEventListener("input", e => { q = e.target.value; paintRes(); });
-  $("#chips").addEventListener("click", e => {
-    const b = e.target.closest(".chip"); if (!b) return;
-    activeCat = b.dataset.cat;
-    [...$("#chips").children].forEach(c => c.classList.toggle("on", c === b));
-    paintRes();
-  });
-  paintRes();
-}
-function paintRes(){
-  const kw = q.trim().toLowerCase();
-  let list = RESOURCES;
-  if (activeCat !== "全部") list = list.filter(r => r.cat === activeCat);
-  if (kw) list = list.filter(r => (r.name + r.desc + r.host + r.cat).toLowerCase().includes(kw));
-  const g = $("#resgrid");
-  if (!g) return;
-  g.innerHTML = list.length ? list.map(resCard).join("")
-    : '<div class="card" style="color:#8a96bf;grid-column:1/-1">没找到匹配的资源，换个关键词试试。</div>';
-}
-
-/* ---------- 视图：关于 ---------- */
-function renderAbout(){
-  app.innerHTML = `
-  <div class="wrap page">
-    <h1 class="chrome" style="margin:0 0 4px;font-size:clamp(30px,5vw,52px);font-weight:900">ABOUT</h1>
-    <p class="mono" style="color:var(--dim);margin:0 0 24px">// ${esc(SITE.handle)} · ${esc(SITE.location)}</p>
-    <div class="grid g-side">
-      <div>
-        <div class="card" style="margin-bottom:16px">
-          <h2 class="sect-title">我是谁</h2>
-          <p style="margin:0 0 12px;color:#c2cef0">${esc(SITE.intro)}</p>
-          <p style="margin:0;color:#a6b3d9">平时主要在做：把课上学的 Python / 数据处理真正跑通一遍，把游戏和电脑调到顺手，把看过的、用过的整理成能复用的东西。这个站就是这些东西的落脚点。</p>
-        </div>
-        <div class="card" style="margin-bottom:16px">
-          <h2 class="sect-title">一点经历 <span class="code">/ timeline</span></h2>
-          <ul class="timeline">
-            ${SITE.timeline.map(t => `<li><span class="yr">${esc(t.yr)}</span><b>${esc(t.t)}</b>${esc(t.d)}</li>`).join("")}
-          </ul>
-        </div>
-        <div class="card">
-          <h2 class="sect-title">这个站怎么搭的</h2>
-          <p style="margin:0 0 10px;color:#a6b3d9">单个 HTML 文件，纯手写 CSS + 原生 JS，没有框架和构建步骤。文章和资源都以数据形式写在文件顶部，加内容只改数据，不改结构。</p>
-          <ul style="margin:0;padding-left:20px;color:#a6b3d9">
-            <li>视觉：千禧年 Y2K 风——镀铬字、扫描线、霓虹描边、访客计数器</li>
-            <li>博客：支持标签、草稿、代码块与引用块</li>
-            <li>数据：全部保存在页面里，不依赖任何后端</li>
-          </ul>
-        </div>
-      </div>
-      <aside>
-        <div class="card inset" style="margin-bottom:16px">
-          <h2 class="sect-title" style="font-size:16px">技能自评</h2>
-          ${SITE.skills.map(s => `<div class="skill"><div class="skill-top"><span>${esc(s.n)}</span><span>${s.lv}%</span></div><div class="bar"><i style="width:${Math.max(0, Math.min(100, s.lv))}%"></i></div></div>`).join("")}
-        </div>
-        <div class="card inset" style="margin-bottom:16px">
-          <h2 class="sect-title" style="font-size:16px">联系方式</h2>
-          <p class="mono" style="margin:0 0 10px;color:var(--cyan);word-break:break-all">${esc(SITE.email)}</p>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            ${SITE.links.map(l => `<a class="btn ghost" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("")}
-          </div>
-        </div>
-        <div class="card inset">
-          <h2 class="sect-title" style="font-size:16px">NOW</h2>
-          <ul class="now-list">
-            ${SITE.now.map(n => `<li><span class="k">${esc(n.k)}</span><b>${esc(n.v)}</b></li>`).join("")}
-          </ul>
-        </div>
-      </aside>
-    </div>
-  </div>`;
-}
-
-/* ---------- 视图：留言板 ---------- */
-function renderGuestbook(){
-  const list = LS.get("cyberroom.gb", []);
-  app.innerHTML = `
-  <div class="wrap page" style="max-width:820px">
-    <h1 class="chrome" style="margin:0 0 4px;font-size:clamp(28px,5vw,48px);font-weight:900">GUESTBOOK</h1>
-    <p class="mono" style="color:var(--dim);margin:0 0 22px">// ${list.length} 条留言 · 保存在你的浏览器本地</p>
-    <div class="card" style="margin-bottom:18px">
-      <div class="gb-form">
-        <input class="input" id="gb-name" maxlength="20" placeholder="你的名字（可留空）">
-        <textarea class="textarea" id="gb-msg" maxlength="500" placeholder="想说点什么…"></textarea>
-        <div style="display:flex;gap:10px;justify-content:flex-end">
-          <button class="btn pink" onclick="addGb()">贴上去</button>
-        </div>
-      </div>
-    </div>
-    <div class="card">
-      ${list.length ? list.map(g => `<div class="gb-item"><div class="who"><b>${esc(g.name || "匿名访客")}</b><time>${fmtDate(g.date)}</time></div><p>${esc(g.msg)}</p></div>`).join("") : '<p style="color:#8a96bf;margin:0">还没有留言，第一块砖你来砌。</p>'}
-    </div>
-  </div>`;
-}
-function addGb(){
-  const name = $("#gb-name").value.trim();
-  const msg = $("#gb-msg").value.trim();
-  if (!msg) { alert("先写点内容吧"); return; }
-  const list = LS.get("cyberroom.gb", []);
-  list.unshift({ name, msg, date: today() });
-  LS.set("cyberroom.gb", list.slice(0, 100));
-  renderGuestbook();
-}
-
-/* ---------- 写作弹层 ---------- */
-function openModal(){
-  $("#ed-date").value = today();
-  $("#snippet").classList.remove("on");
-  $("#modal").classList.add("on");
-}
-function closeModal(){ $("#modal").classList.remove("on"); }
-
-function collect(){
-  const title = $("#ed-title").value.trim();
-  const date = ($("#ed-date").value || today()).trim();
-  const tags = $("#ed-tags").value.split(/[,，\s]+/).map(s => s.trim()).filter(Boolean);
-  const body = $("#ed-body").value;
-  if (!title) { alert("标题不能为空"); return null; }
-  if (!body.trim()) { alert("正文不能为空"); return null; }
-  const slug = "draft-" + Date.now();
-  return { slug, title, date, tags, body, excerpt: body.replace(/[#>*`\-\n]/g, " ").slice(0, 90) };
-}
-function saveDraft(){
-  const p = collect(); if (!p) return;
-  const list = drafts(); list.unshift(p);
-  LS.set("cyberroom.drafts", list);
-  closeModal();
-  activeTag = "全部";
-  go("#/blog"); router();
-}
-function exportPost(){
-  const p = collect(); if (!p) return;
-  const obj = { slug: p.slug, title: p.title, date: p.date, tags: p.tags, excerpt: p.excerpt, body: p.body };
-  const code = "  " + JSON.stringify(obj, null, 2).split("\n").join("\n  ") + ",";
-  $("#ed-snippet").classList.add("on");
-  $("#ed-snippet").value = code;
-  $("#ed-snippet").select();
-  try { document.execCommand("copy"); } catch(e){}
-  alert("代码已生成并尝试复制。把它粘到 HTML 里 POSTS 数组的最前面，然后让我重新发布，这篇就会对所有人可见。");
-}
-
-/* ---------- 访客计数 & 页脚 ---------- */
-function initFooter(){
-  const d = new Date();
-  $("#yr").textContent = d.getFullYear();
-  $("#upd").textContent = fmtDate(today());
-  $("#footName").textContent = SITE.name;
-  const hits = (LS.get("cyberroom.hits", 0) || 0) + 1;
-  LS.set("cyberroom.hits", hits);
-  $("#hits").textContent = String(1000 + hits).padStart(6, "0");
-}
-
-/* ---------- 光标星屑 ---------- */
-let lastSpark = 0;
-document.addEventListener("mousemove", e => {
-  const now = Date.now();
-  if (now - lastSpark < 70) return;
-  lastSpark = now;
-  const s = document.createElement("i");
-  s.className = "spark";
-  s.textContent = Math.random() > .5 ? "✦" : "·";
-  s.style.left = (e.clientX + (Math.random() * 10 - 5)) + "px";
-  s.style.top = (e.clientY + (Math.random() * 10 - 5)) + "px";
-  s.style.color = ["#3df5ff", "#ff38a8", "#b7ff3c", "#ffe94d"][Math.floor(Math.random() * 4)];
-  document.body.appendChild(s);
-  setTimeout(() => s.remove(), 720);
-});
-
-/* ---------- 启动 ---------- */
-initFooter();
-router();
+boot();
 </script>
 </body>
 </html>
