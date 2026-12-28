@@ -423,7 +423,13 @@ const DB = {
     }
     const { data, error } = await S.sb.auth.signUp({ email, password: pwd, options:{ data:{ username: username || email.split("@")[0] } } });
     if (error) throw new Error(error.message);
-    if (!data.session) return "confirm";   // 需要邮箱验证
+    if (!data.session){
+      // 有的项目注册成功但不直接返回会话，这里补一次登录，能进就直接进
+      const r = await S.sb.auth.signInWithPassword({ email, password: pwd });
+      if (r.error) return "confirm";
+      S.user = r.data.user; S.profile = await this.getProfile(r.data.user.id);
+      return "ok";
+    }
     S.user = data.user; S.profile = await this.getProfile(data.user.id);
     return "ok";
   },
@@ -1036,7 +1042,7 @@ create table if not exists public.resources (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   url text not null,
-  desc text,
+  "desc" text,
   icon text default '🔗',
   category text default '资源',
   level int not null default 1 check (level between 1 and 4),
