@@ -170,6 +170,41 @@ h2{font-size:22px;letter-spacing:.5px}
 .res .ico{font-size:22px;line-height:1}
 .res .u{font-family:var(--mono);font-size:12.5px;color:#4f7688;word-break:break-all}
 
+/* ============ 导航式资源库（借 Dashy 的形态） ============ */
+.navhead{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 20px}
+.search{flex:1;min-width:220px;position:relative;display:flex;align-items:center}
+.search .mag{position:absolute;left:10px;color:#4f7688;font-size:15px}
+.search input{width:100%;padding:10px 12px 10px 32px;font-family:var(--mono);font-size:16px;color:var(--ice);
+  background:#02101c;border:1px solid rgba(47,224,255,.3);outline:none}
+.search input:focus{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(47,224,255,.14)}
+.search .cnt{position:absolute;right:10px;font-family:var(--mono);font-size:13px;color:#4f7688;pointer-events:none}
+.quick{display:flex;gap:6px;flex-wrap:wrap}
+.quick a{font-family:var(--mono);font-size:14px;color:#7fa3b6;border:1px solid rgba(127,163,182,.28);padding:3px 9px}
+.quick a:hover{color:var(--cyan);border-color:rgba(47,224,255,.5)}
+.group{margin:24px 0 6px}
+.group-h{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.group-h b{font-family:var(--mono);font-size:18px;color:var(--ice);letter-spacing:1px;white-space:nowrap}
+.group-h .ln{flex:1;height:1px;background:repeating-linear-gradient(90deg,rgba(47,224,255,.32) 0 6px,transparent 6px 12px)}
+.group-h .n{font-family:var(--mono);font-size:12px;color:#4f7688;white-space:nowrap}
+.navgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:10px}
+.navcard{display:flex;gap:10px;align-items:center;padding:10px 12px;position:relative;min-height:64px;
+  border:1px solid rgba(47,224,255,.18);background:linear-gradient(180deg,rgba(8,24,38,.92),rgba(3,12,20,.92));
+  box-shadow:3px 3px 0 rgba(0,0,0,.5);transition:.14s}
+.navcard:hover{border-color:rgba(47,224,255,.55);transform:translate(-1px,-2px);box-shadow:4px 4px 0 rgba(0,0,0,.6)}
+.nc-ic{width:34px;height:34px;flex:none;display:grid;place-items:center;overflow:hidden;
+  border:1px solid rgba(47,224,255,.22);background:#02101c}
+.nc-ic img{width:20px;height:20px;object-fit:contain}
+.nc-ic .emo{font-size:17px;line-height:1}
+.nc-b{min-width:0;flex:1}
+.nc-b b{display:block;color:#e9f9ff;font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nc-b span{display:block;color:#6f97ab;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nc-lv{position:absolute;right:8px;top:7px;font-family:var(--mono);font-size:11px;color:#3f6577}
+.navcard.locked .nc-b{filter:blur(3.5px)}
+.navcard.locked .nc-ic{filter:blur(3px);opacity:.6}
+.navcard .lockmini{position:absolute;right:8px;bottom:6px;font-family:var(--mono);font-size:11px;color:var(--gold)}
+.importer{width:100%;min-height:150px;font-family:var(--mono);font-size:14px;color:var(--ice);background:#01080f;
+  border:1px solid rgba(47,224,255,.28);padding:10px;resize:vertical;line-height:1.6}
+
 /* ============ 表单 ============ */
 .panel{padding:20px;background:linear-gradient(180deg,rgba(7,22,36,.94),rgba(2,10,18,.94));
   border:1px solid rgba(47,224,255,.22);box-shadow:6px 6px 0 rgba(0,0,0,.5)}
@@ -441,6 +476,11 @@ const DB = {
     return SB.insert("resources", row);
   },
   async deleteResource(id){ return SB.remove("resources", id); },
+  async importResources(rows){
+    if (!rows || !rows.length) return 0;
+    const d = await SB.rest("resources", { method:"POST", body:rows, head:{ Prefer:"return=representation" } });
+    return d && d.length ? d.length : 0;
+  },
   async setRole(uid, role){ return SB.update("profiles", uid, { role }); }
 };
 
@@ -675,7 +715,7 @@ function resCardHTML(r, l, open){
   return `
     <div class="card">
       <div class="k"><span>${l.depth} · ${esc(r.category||"资源")}</span><span>LINK</span></div>
-      <h3><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.icon||"🔗")} ${esc(r.name)}</a></h3>
+      <h3 style="display:flex;align-items:center;gap:8px"><span class="nc-ic" style="width:26px;height:26px">${ncIcon(r)}</span><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a></h3>
       <p>${esc(r.desc||r.url)}</p>
       ${canWrite() ? `<div class="acts"><button class="btn sm ghost" onclick="delRes('${r.id}')">删</button></div>` : ""}
     </div>`;
@@ -755,30 +795,90 @@ function renderPost(slug){
 /* =====================================================================
    6. 资源页
    ===================================================================== */
+function domainOf(u){
+  try{ return new URL(u).hostname.replace(/^www\./,""); }
+  catch(e){ return String(u||"").replace(/^https?:\/\//i,"").split(/[/?#]/)[0]; }
+}
+function favChain(u){
+  const d = domainOf(u);
+  return [`https://api.iowen.cn/favicon/${d}.png`, `https://favicon.im/${d}?larger=true`, `https://${d}/favicon.ico`];
+}
+/** 多级图标兜底：显式图片 → 国内 favicon API → favicon.im → 站点根 favicon → emoji */
+function ncIcon(r){
+  const ic = String(r.icon||"").trim();
+  const chain = favChain(r.url);
+  if (/^https?:\/\//i.test(ic)) chain.unshift(ic);
+  const first = chain.shift();
+  return `<img src="${esc(first)}" data-chain="${esc(JSON.stringify(chain))}" onerror="ncNext(this)" loading="lazy" alt="">`;
+}
+window.ncNext = function(img){
+  let q = [];
+  try{ q = JSON.parse(img.dataset.chain || "[]"); }catch(e){}
+  if (q.length){ img.src = q.shift(); img.dataset.chain = JSON.stringify(q); }
+  else { img.style.display = "none"; const p = img.parentNode; if (p) p.innerHTML = '<span class="emo">🔗</span>'; }
+};
+function navCard(r, lv){
+  const l = LAYERS[Number(r.level)-1] || LAYERS[0];
+  const locked = Number(r.level) > lv;
+  const key = esc([r.name,r.url,r.desc,r.category,r.level].join(" ").toLowerCase());
+  if (locked) return `<div class="navcard locked" data-k="${key}">
+      <div class="nc-ic">${ncIcon(r)}</div>
+      <div class="nc-b"><b>${esc(r.name)}</b><span>${esc(r.desc || domainOf(r.url))}</span></div>
+      <div class="nc-lv">${l.depth}</div>
+      <div class="lockmini">🔒 需「${l.need.replace("可见","")}」</div>
+    </div>`;
+  return `<a class="navcard" href="${esc(r.url)}" target="_blank" rel="noopener" data-k="${key}">
+      <div class="nc-ic">${ncIcon(r)}</div>
+      <div class="nc-b"><b>${esc(r.name)}</b><span>${esc(r.desc || domainOf(r.url))}</span></div>
+      <div class="nc-lv">${l.depth}</div>
+    </a>`;
+}
 function renderResources(){
   const lv = myLevel();
-  const cats = ["全部", ...Array.from(new Set(S.resources.map(r=>r.category || "资源")))];
-  const cur = S.resCat || "全部";
-  const list = S.resources.filter(r=>cur === "全部" || (r.category||"资源") === cur);
+  const list = S.resources;
+  const cats = [];
+  list.forEach(r=>{ const c = r.category || "未分类"; if (!cats.includes(c)) cats.push(c); });
+  const groups = cats.map(c=>{
+    const items = list.filter(r=>(r.category||"未分类") === c);
+    return `<section class="group" data-g="${esc(c)}">
+      <div class="group-h"><b>${esc(c)}</b><i class="ln"></i><span class="n">${items.length} 条</span></div>
+      <div class="navgrid">${items.map(r=>navCard(r, lv)).join("")}</div>
+    </section>`;
+  }).join("");
+  const quick = cats.map(c=>`<a href="#" onclick="jumpGroup('${esc(c).replace(/'/g,"\\'")}');return false">${esc(c)}</a>`).join("");
   return `<div class="wrap" style="padding:34px 0">
-    <h1 style="font-size:clamp(22px,3.6vw,30px)">资源库</h1>
-    <p class="sub">按深度分层，能看见多少取决于你潜得多深。${canWrite() ? '管理员可点「＋ 添加」直接入库。' : '登录后可见更多。'}</p>
-    <div class="chips">${cats.map(c=>`<span class="chip ${c===cur?'on':''}" onclick="S.resCat='${esc(c)}';render()">${esc(c)}</span>`).join("")}</div>
-    <div class="res">${list.length ? list.map(r=>{
-      const l = LAYERS[Number(r.level)-1] || LAYERS[0];
-      if (Number(r.level) > lv) return `<div class="card locked"><div class="blur"><div class="k"><span>${l.depth}</span><span>LOCKED</span></div><h3>${"█".repeat(8)}</h3><p>${esc(r.desc||"")}</p></div>
-        <div class="lockbox"><div class="lk">🔒</div><div class="t">需要「${l.need.replace("可见","")}」</div><div class="s">${l.depth}</div></div></div>`;
-      return `<div class="card">
-        <div class="k"><span>${l.depth} · ${esc(r.category||"资源")}</span><span>${fmt(r.created_at)}</span></div>
-        <div class="ico">${esc(r.icon||"🔗")}</div>
-        <h3><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a></h3>
-        <p>${esc(r.desc||"")}</p>
-        <div class="u">${esc(r.url)}</div>
-        ${canWrite() ? `<div class="acts"><button class="btn sm ghost" onclick="openComposer('res','${r.id}')">编辑</button><button class="btn sm ghost" onclick="delRes('${r.id}')">删</button></div>` : ""}
-      </div>`;
-    }).join("") : `<div class="card"><div class="k"><span>—</span><span>EMPTY</span></div><h3>还没有资源</h3><p>${canWrite() ? "点「＋ 添加」开始收。" : "等站主收。"}</p></div>`}</div>
+    <h1 style="font-size:clamp(22px,3.6vw,30px);margin-bottom:4px">导航舱</h1>
+    <p class="sub">按分类分栏的链接柜，图标自动抓取；深度决定你能不能点开。${canWrite() ? "管理员可在末尾批量导入。" : "登录后可看到更多层。"}</p>
+    <div class="navhead">
+      <div class="search"><span class="mag">⌕</span><input id="resQ" placeholder="搜名称 / 域名 / 说明…" oninput="filterRes(this.value)"><span class="cnt" id="resCnt">${list.length}</span></div>
+    </div>
+    ${cats.length ? `<div class="quick">${quick}</div>` : ""}
+    <div id="resBody">${cats.length ? groups : `<div class="group"><div class="navgrid"><div class="navcard"><div class="nc-ic"><span class="emo">🔗</span></div><div class="nc-b"><b>还没有资源</b><span>${canWrite() ? "点右下角「＋ 添加」，或在控制台批量导入" : "等站主往里放"}</span></div></div></div></div>`}</div>
+    ${canWrite() ? `<div style="margin-top:22px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn ghost sm" onclick="openComposer('res')">＋ 单条添加</button>
+        <button class="btn ghost sm" onclick="go('#/admin')">批量导入 / 图标体检</button>
+      </div>` : ""}
   </div>`;
 }
+window.filterRes = function(v){
+  const q = String(v||"").trim().toLowerCase();
+  let shown = 0;
+  $$("#resBody .navcard").forEach(el=>{
+    const hit = !q || (el.dataset.k||"").includes(q);
+    el.style.display = hit ? "" : "none";
+    if (hit) shown++;
+  });
+  $$("#resBody .group").forEach(g=>{
+    const vis = Array.from(g.querySelectorAll(".navcard")).filter(el=>el.style.display !== "none").length;
+    g.style.display = vis ? "" : "none";
+    const n = g.querySelector(".group-h .n"); if (n) n.textContent = vis + " 条";
+  });
+  const c = $("#resCnt"); if (c) c.textContent = shown;
+};
+window.jumpGroup = function(c){
+  const g = Array.from(document.querySelectorAll("#resBody .group")).find(x=>x.dataset.g === c);
+  if (g) g.scrollIntoView({behavior:"smooth",block:"start"});
+};
 
 /* =====================================================================
    7. 添加 / 编辑（弹层与控制台共用）
@@ -943,19 +1043,140 @@ function adminPosts(){
 }
 function adminRes(){
   return `<div class="panel" style="margin-bottom:16px">
-      <h2>添加一条资源</h2><p class="sub">一条链接一张卡，层级决定谁能看到。</p>
+      <h2>添加一条资源</h2><p class="sub">一条链接一张卡，层级决定谁能看到；图标留空就自动抓站点 favicon。</p>
       <div id="adminComposer">${composerHTML("a","res",S.editingRes)}</div>
+    </div>
+    <div class="panel" style="margin-bottom:16px">
+      <h2>批量导入</h2><p class="sub">直接粘 Dashy / laowang-nav 的 conf.yml、sections.yml，或 JSON 数组。按 url 去重，只新增不覆盖。</p>
+      <textarea class="importer" id="a-imp" placeholder="sections:
+  - name: 常用
+    items:
+      - title: GitHub
+        url: https://github.com
+        description: 代码托管
+        icon: https://…（可留空）"></textarea>
+      <div class="row2" style="margin-top:10px">
+        <div class="f"><label>导入到哪一层</label><select class="sel" id="a-imp-lv">
+          ${LAYERS.map(l=>`<option value="${l.lv}" ${l.lv===1?'selected':''}>${l.depth} ${l.cn}（${l.need}）</option>`).join("")}
+        </select></div>
+        <div class="f"><label>&nbsp;</label><button class="btn solid" id="a-imp-go" onclick="doImport()" style="width:100%">解析并导入</button></div>
+      </div>
+      <p class="err" id="a-imp-err"></p>
+    </div>
+    <div class="panel" style="margin-bottom:16px">
+      <h2>图标体检</h2>
+      <p class="sub" id="iconAuditLine">检查可疑图标 URL（http 混合内容、.html/favicon、带空格的地址），可一键改成自动抓取。</p>
+      <div class="actions" style="justify-content:flex-start">
+        <button class="btn ghost sm" onclick="auditIcons()">体检</button>
+        <button class="btn ghost sm" onclick="fixIcons()">可疑项改为自动图标</button>
+      </div>
+      <div id="iconAuditBox" class="diag" style="margin-top:10px"></div>
     </div>
     <div class="panel">
       <h2>全部资源 · ${S.resources.length}</h2><p class="sub">共 ${S.resources.length} 条。</p>
       <div class="list">${S.resources.length ? S.resources.map(r=>`<div class="item">
-        <div class="t"><b>${esc(r.icon||"🔗")} ${esc(r.name)}</b><span>${(LAYERS[Number(r.level)-1]||LAYERS[0]).cn} · ${esc(r.category||"资源")} · ${esc(r.url)}</span></div>
+        <div class="t"><b>${esc(r.icon||"🔗")} ${esc(r.name)}</b><span>${(LAYERS[Number(r.level)-1]||LAYERS[0]).cn} · ${esc(r.category||"未分类")} · ${esc(r.url)}</span></div>
         <div class="acts">
           <button class="btn sm ghost" onclick='S.editingRes=S.resources.find(x=>x.id==="${r.id}");render();window.scrollTo({top:0,behavior:"smooth"})'>编辑</button>
           <button class="btn sm ghost" onclick='delRes("${r.id}")'>删</button>
         </div></div>`).join("") : `<p class="sub">还没有资源。</p>`}</div>
     </div>`;
 }
+
+/** 兼容 Dashy / laowang-nav 的 sections.yml 与常见 JSON 数组 */
+function parseNavConfig(text){
+  const raw = String(text||"").trim();
+  if (!raw) return [];
+  if (raw[0] === "[" || raw[0] === "{"){
+    try{
+      const j = JSON.parse(raw);
+      const arr = Array.isArray(j) ? j : (j.items || j.links || j.resources || []);
+      return arr.filter(x=>x && x.url).map(x=>({
+        name: x.name || x.title || domainOf(x.url),
+        url: x.url,
+        desc: x.desc || x.description || "",
+        icon: x.icon || "",
+        category: x.category || x.section || "未分类",
+        level: Number(x.level) || 1
+      }));
+    }catch(e){ return []; }
+  }
+  const out = [];
+  let cat = "未分类", cur = null;
+  const flush = ()=>{ if (cur && cur.url) out.push(cur); cur = null; };
+  raw.replace(/\r/g,"").split("\n").forEach(line=>{
+    if (/^\s*#/.test(line) || !line.trim()) return;
+    const indent = line.match(/^\s*/)[0].length;
+    const t = line.trim();
+    let m;
+    if ((m = t.match(/^-\s*name:\s*["']?(.+?)["']?$/)) || (m = t.match(/^name:\s*["']?(.+?)["']?$/))){
+      if (indent <= 4){ cat = m[1]; flush(); }
+      return;
+    }
+    if ((m = t.match(/^-\s*(?:title|name|text):\s*["']?(.+?)["']?$/))){
+      flush(); cur = { name:m[1], category:cat, level:1, desc:"", icon:"" }; return;
+    }
+    if (!cur) return;
+    if ((m = t.match(/^(?:url|href|link):\s*["']?(.+?)["']?$/))) { cur.url = m[1]; return; }
+    if ((m = t.match(/^(?:description|desc):\s*["']?(.*?)["']?$/))) { cur.desc = m[1]; return; }
+    if ((m = t.match(/^icon:\s*["']?(.*?)["']?$/))) { cur.icon = m[1]; return; }
+  });
+  flush();
+  return out.filter(x=>/^https?:\/\//i.test(x.url));
+}
+
+async function doImport(){
+  const err = $("#a-imp-err"), btn = $("#a-imp-go");
+  err.textContent = "";
+  const items = parseNavConfig($("#a-imp").value);
+  if (!items.length){ err.textContent = "没解析到可用条目——确认每项都有 url，且以 http(s):// 开头"; return; }
+  const lv = parseInt($("#a-imp-lv").value,10) || 1;
+  const have = new Set(S.resources.map(r=>String(r.url||"").replace(/\/$/,"")));
+  const rows = [], seen = new Set();
+  items.forEach(it=>{
+    const u = it.url.replace(/\/$/,"");
+    if (have.has(u) || seen.has(u)) return;
+    seen.add(u);
+    rows.push({ name:it.name, url:it.url, desc:it.desc || null, icon:it.icon || "", category:it.category || "未分类", level:lv });
+  });
+  if (!rows.length){ err.textContent = `解析到 ${items.length} 条，但都已在库里（按 url 去重）`; return; }
+  btn.disabled = true; btn.textContent = "导入中…";
+  try{
+    const n = await DB.importResources(rows);
+    await refreshData(); render();
+    toast(`已导入 ${n} 条${items.length - rows.length > 0 ? "，跳过重复 " + (items.length - rows.length) : ""}`);
+  }catch(e){
+    err.textContent = "导入失败：" + e.message;
+  }finally{ const b = $("#a-imp-go"); if (b){ b.disabled = false; b.textContent = "解析并导入"; } }
+}
+
+function badIcon(r){
+  const ic = String(r.icon||"");
+  if (!ic) return false;
+  if (/^http:\/\//i.test(ic)) return true;
+  if (/\.html\/favicon/i.test(ic)) return true;
+  if (/\s/.test(ic)) return true;
+  if (/favicon\.ico\?/i.test(ic)) return true;
+  return false;
+}
+window.auditIcons = function(){
+  const bad = S.resources.filter(badIcon);
+  const box = $("#iconAuditBox");
+  if (box) box.innerHTML = bad.length
+    ? `发现 <b>${bad.length}</b> 条可疑：<br>` + bad.slice(0,12).map(r=>`· ${esc(r.name)} — ${esc(String(r.icon).slice(0,60))}`).join("<br>") + (bad.length>12?`<br>…还有 ${bad.length-12} 条`:"")
+    : `没有发现可疑图标；其余 ${S.resources.length} 条走自动抓取，加载失败会继续降级。`;
+  toast(bad.length ? `${bad.length} 条可疑图标` : "图标都干净");
+};
+window.fixIcons = async function(){
+  const bad = S.resources.filter(badIcon);
+  if (!bad.length){ toast("没有需要修的"); return; }
+  try{
+    for (const r of bad) await SB.update("resources", r.id, { icon: "" });
+    await refreshData(); render();
+    toast(`已把 ${bad.length} 条改为自动图标`);
+  }catch(e){ toast("修复失败：" + e.message); }
+};
+
 function adminUsers(){
   return `<div class="panel">
     <h2>用户与权限</h2><p class="sub">四层：访客 → 注册用户（−40 m）→ 资深用户（−120 m）→ 管理员（−300 m）。改完刷新即生效。</p>
