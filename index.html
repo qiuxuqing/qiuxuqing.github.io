@@ -205,6 +205,19 @@ h2{font-size:22px;letter-spacing:.5px}
 .importer{width:100%;min-height:150px;font-family:var(--mono);font-size:14px;color:var(--ice);background:#01080f;
   border:1px solid rgba(47,224,255,.28);padding:10px;resize:vertical;line-height:1.6}
 
+/* 导入预览：分类勾选 */
+.impcats{border:1px dashed rgba(47,224,255,.3);background:rgba(2,14,24,.7);padding:10px 12px}
+.impcats .ich{font-family:var(--mono);font-size:13px;color:#7fb2c6;margin-bottom:8px}
+.impcats .icls{display:flex;flex-wrap:wrap;gap:6px;max-height:240px;overflow:auto}
+.icb{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:13px;color:#a9cddb;
+  border:1px solid rgba(47,224,255,.22);padding:3px 8px;cursor:pointer;background:rgba(0,20,32,.6)}
+.icb:hover{border-color:rgba(47,224,255,.5)}
+.icb input{accent-color:#2fe0ff;margin:0}
+.icb i{font-style:normal;color:#4f7186;font-size:12px}
+.icont{display:flex;gap:14px;align-items:center;margin-top:8px;font-family:var(--mono);font-size:12.5px}
+.icont a{color:#2fe0ff;text-decoration:none}
+.icont #a-imp-cnt{color:#ffd45e;margin-left:auto}
+
 /* ============ 表单 ============ */
 .panel{padding:20px;background:linear-gradient(180deg,rgba(7,22,36,.94),rgba(2,10,18,.94));
   border:1px solid rgba(47,224,255,.22);box-shadow:6px 6px 0 rgba(0,0,0,.5)}
@@ -1047,14 +1060,19 @@ function adminRes(){
       <div id="adminComposer">${composerHTML("a","res",S.editingRes)}</div>
     </div>
     <div class="panel" style="margin-bottom:16px">
-      <h2>批量导入</h2><p class="sub">直接粘 Dashy / laowang-nav 的 conf.yml、sections.yml，或 JSON 数组。按 url 去重，只新增不覆盖。</p>
-      <textarea class="importer" id="a-imp" placeholder="sections:
+      <h2>批量导入</h2><p class="sub">三种格式都能直粘：Dashy / laowang-nav 的 conf.yml、sections.yml；JSON 数组；GitHub awesome-list 的 README（Markdown，按 ## 分类）。按 url 去重，只新增不覆盖。</p>
+      <textarea class="importer" id="a-imp" oninput="impPreview()" placeholder="sections:
   - name: 常用
     items:
       - title: GitHub
         url: https://github.com
         description: 代码托管
-        icon: https://…（可留空）"></textarea>
+        icon: https://…（可留空）
+
+# 也可以直接粘 Markdown 清单：
+## 打包工具
+- [webpack](https://github.com/webpack/webpack) - 模块打包器"></textarea>
+      <div id="a-imp-prev" style="margin-top:10px"><span class="sub" style="opacity:.7">还没解析到条目。粘好内容后这里会列出分类与条数，可勾选要导入的部分。</span></div>
       <div class="row2" style="margin-top:10px">
         <div class="f"><label>导入到哪一层</label><select class="sel" id="a-imp-lv">
           ${LAYERS.map(l=>`<option value="${l.lv}" ${l.lv===1?'selected':''}>${l.depth} ${l.cn}（${l.need}）</option>`).join("")}
@@ -1083,6 +1101,18 @@ function adminRes(){
     </div>`;
 }
 
+/** 清掉 Markdown 修饰，只留可读文字 */
+function cleanMd(s){
+  return String(s||"")
+    .replace(/!\[[^\]]*\]\([^)]*\)/g,"")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g,"$1")
+    .replace(/[*`_~]{1,3}/g,"")
+    .replace(/<[^>]+>/g,"")
+    .replace(/\s+/g," ")
+    .trim()
+    .slice(0,140);
+}
+
 /** 兼容 Dashy / laowang-nav 的 sections.yml 与常见 JSON 数组 */
 function parseNavConfig(text){
   const raw = String(text||"").trim();
@@ -1100,6 +1130,24 @@ function parseNavConfig(text){
         level: Number(x.level) || 1
       }));
     }catch(e){ return []; }
+  }
+  /* --- Markdown / awesome-list 清单：## 分类 + "- [名称](url) - 说明" --- */
+  if (/^\s*#{2,6}\s+\S/m.test(raw) && /^\s*[-*+]\s+\[[^\]]+\]\(https?:/im.test(raw)){
+    const out = [];
+    let h2 = "", cat = "未分类";
+    raw.replace(/\r/g,"").split("\n").forEach(line=>{
+      let m;
+      if ((m = line.match(/^\s*#{3}\s+(.+?)\s*$/))){
+        cat = h2 ? h2 + " · " + cleanMd(m[1]) : cleanMd(m[1]); return;
+      }
+      if ((m = line.match(/^\s*#{2}\s+(.+?)\s*$/))){ h2 = cleanMd(m[1]); cat = h2; return; }
+      if ((m = line.match(/^\s*[-*+]\s+\[([^\]]+)\]\(\s*(https?:\/\/[^)\s]+)\s*\)\s*(?:[:：\-–—]\s*)?(.*)$/))){
+        const url = m[2];
+        if (/\s/.test(url) || url.includes("github.com/.")) return;
+        out.push({ name: cleanMd(m[1]), url, desc: cleanMd(m[3] || ""), icon: "", category: cat || "未分类", level: 1 });
+      }
+    });
+    return out;
   }
   const out = [];
   let cat = "未分类", cur = null;
@@ -1125,11 +1173,37 @@ function parseNavConfig(text){
   return out.filter(x=>/^https?:\/\//i.test(x.url));
 }
 
+/* ------- 导入预览：分类勾选 + 条数 ------- */
+window.impPreview = function(){
+  const box = $("#a-imp-prev"); if (!box) return;
+  const items = parseNavConfig($("#a-imp").value);
+  S.impItems = items;
+  if (!items.length){ box.innerHTML = `<span class="sub" style="opacity:.7">还没解析到条目。粘好内容后这里会列出分类，可勾选要导入的部分。</span>`; return; }
+  const cats = [];
+  items.forEach(i=>{ const c = i.category || "未分类"; let o = cats.find(x=>x.c===c); if (!o) cats.push(o = {c, n:0}); o.n++; });
+  box.innerHTML = `<div class="impcats">
+    <div class="ich">解析到 <b>${items.length}</b> 条 · <b>${cats.length}</b> 个分类（取消勾选可排除）</div>
+    <div class="icls">${cats.map(x=>`<label class="icb"><input type="checkbox" class="impcat" value="${esc(x.c)}" checked onchange="impCount()"><span>${esc(x.c)}</span><i>${x.n}</i></label>`).join("")}</div>
+    <div class="icont"><a href="#" onclick="impAll(true);return false">全选</a><a href="#" onclick="impAll(false);return false">全不选</a><span id="a-imp-cnt"></span></div>
+  </div>`;
+  impCount();
+};
+window.impAll = function(v){ $$("#a-imp-prev .impcat").forEach(c=>{ c.checked = !!v; }); impCount(); };
+window.impCount = function(){
+  const sel = new Set($$("#a-imp-prev .impcat").filter(c=>c.checked).map(c=>c.value));
+  const n = (S.impItems||[]).filter(i=>sel.has(i.category || "未分类")).length;
+  const el = $("#a-imp-cnt"); if (el) el.textContent = `已选 ${n} 条`;
+};
+
 async function doImport(){
   const err = $("#a-imp-err"), btn = $("#a-imp-go");
   err.textContent = "";
-  const items = parseNavConfig($("#a-imp").value);
-  if (!items.length){ err.textContent = "没解析到可用条目——确认每项都有 url，且以 http(s):// 开头"; return; }
+  const all = parseNavConfig($("#a-imp").value);
+  if (!all.length){ err.textContent = "没解析到可用条目——确认每项都有 url，且以 http(s):// 开头"; return; }
+  const selBoxes = $$("#a-imp-prev .impcat");
+  const sel = selBoxes.length ? new Set(selBoxes.filter(c=>c.checked).map(c=>c.value)) : null;
+  const items = sel ? all.filter(i=>sel.has(i.category || "未分类")) : all;
+  if (!items.length){ err.textContent = "没有勾选任何分类"; return; }
   const lv = parseInt($("#a-imp-lv").value,10) || 1;
   const have = new Set(S.resources.map(r=>String(r.url||"").replace(/\/$/,"")));
   const rows = [], seen = new Set();
