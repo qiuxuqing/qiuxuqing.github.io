@@ -202,6 +202,17 @@ h2{font-size:22px;letter-spacing:.5px}
 .nc-b b{display:block;color:#e9f9ff;font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nc-b span{display:block;color:#6f97ab;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nc-lv{position:absolute;right:8px;top:7px;font-family:var(--mono);font-size:11px;color:#3f6577}
+.navcard .fav{position:absolute;right:5px;bottom:4px;background:none;border:0;padding:0 3px;cursor:pointer;
+  font-family:var(--mono);font-size:14px;line-height:1;color:#39566a;opacity:.55}
+.navcard:hover .fav{opacity:1}
+.navcard .fav.on{color:#ffd166;opacity:1}
+/* 资源页工具条 */
+.rqtools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 16px}
+.rqtools .chip{font-family:var(--mono);font-size:12.5px;color:#7fa3b6;background:rgba(2,14,24,.7);
+  border:1px solid rgba(127,163,182,.28);padding:3px 9px;cursor:pointer}
+.rqtools .chip:hover{color:var(--cyan);border-color:rgba(47,224,255,.5)}
+.rqtools .chip.on{color:#02121c;background:#7ff3ff;border-color:#7ff3ff}
+.rqtools .rhint{margin-left:auto;font-family:var(--mono);font-size:11.5px;color:#3d6276}
 .navcard.locked .nc-b{filter:blur(3.5px)}
 .navcard.locked .nc-ic{filter:blur(3px);opacity:.6}
 .navcard .lockmini{position:absolute;right:8px;bottom:6px;font-family:var(--mono);font-size:11px;color:var(--gold)}
@@ -295,8 +306,6 @@ footer .in{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;gap:14px;a
 <body>
 <div id="grain"></div><div id="vignette"></div>
 
-<div class="marquee"><div id="mq">⚠ 冰面以下有东西在回应　·　03:00 之后的访问已被记录　·　不要相信第四层的标题　·　本页为 ███ 号观测站　·　别刷新　·　别刷新　·　别刷新　·</div></div>
-
 <header>
   <div class="nav">
     <div class="logo"><i>●</i> ICEBERG</div>
@@ -337,13 +346,13 @@ const ROLES = {
 };
 const LAYERS = [
   { lv:1, id:"surface", depth:"0 m",    cn:"水面之上", need:"所有人可见",   rank:"I",
-    desc:"露在水面上的那一角：公开的文章、常用链接。风平浪静，看起来只是个普通个人站。" },
+    desc:"公开层：文章与常用链接，不用登录就能看。" },
   { lv:2, id:"shallow", depth:"−40 m",  cn:"浅层",     need:"登录后可见",   rank:"II",
-    desc:"注册账号即可下潜：长笔记、细一点的教程、整理过的资料。这里开始有人影。" },
+    desc:"登录后可见：长笔记、教程与整理过的资料。" },
   { lv:3, id:"mid",     depth:"−120 m", cn:"中层",     need:"资深用户可见", rank:"III",
-    desc:"需要一点信任的地方：踩过的坑、半成品、只给熟人看的东西。水压开始变大。" },
+    desc:"需要信任的一层：踩过的坑、半成品、熟人向内容。" },
   { lv:4, id:"deep",    depth:"−300 m", cn:"深层",     need:"仅管理员",     rank:"IV",
-    desc:"压在最低处的一层：后台标记、私人记录。到这一层，光已经照不下来了。" }
+    desc:"管理员层：后台标记与私人记录。" }
 ];
 const S = {
   mode: CFG ? "cloud" : "local",
@@ -351,6 +360,7 @@ const S = {
   posts: [], resources: [], users: [],
   ready: false, tab: "posts", editing: null,
   authTab: "login", composerTab: "post", editingPost: null, editingRes: null,
+  depth: 0, favOnly: false, resQ: "",
   diag: ""
 };
 const $ = (s, r = document) => r.querySelector(s);
@@ -451,8 +461,7 @@ const SB = {
    ===================================================================== */
 const DEMO = {
   posts: [
-    { id:"d1", slug:"why-iceberg", title:"为什么把网站做成一座冰山", excerpt:"露在水面的只是十分之一。", body:"大部分个人网站把一切都摊在首页。\n\n我想反过来：水面之上只放最该被看见的一点点，剩下的按深度下沉。\n\n于是有了这个站：四层，越往下越难拿到。", tags:["建站","设计"], level:1, created_at:"2026-12-20T10:00:00Z" },
-    { id:"d2", slug:"night-log", title:"凌晨三点的巡检记录", excerpt:"那天我数了三次冰箱。", body:"第 41 次刷新之后，计数器没有变。\n\n我关掉屏幕，玻璃上映出的那一行还亮着。\n\n> 记录终止于 03:41", tags:["笔记"], level:2, created_at:"2026-12-22T03:41:00Z" }
+    { id:"d1", slug:"why-iceberg", title:"为什么把网站做成一座冰山", excerpt:"露在水面的只是十分之一。", body:"大部分个人网站把一切都摊在首页。\n\n我想反过来：水面之上只放最该被看见的一点点，剩下的按深度下沉。\n\n于是有了这个站：四层，越往下越难拿到。", tags:["建站","设计"], level:1, created_at:"2026-12-20T10:00:00Z" }
   ],
   resources: [
     { id:"r1", name:"MDN Web Docs", url:"https://developer.mozilla.org", desc:"前端的一切答案", icon:"📚", category:"学习", level:1 },
@@ -522,7 +531,6 @@ async function boot(){
   $("#modeTag").textContent = S.mode === "cloud" ? "CLOUD LINK: ONLINE" : "CLOUD LINK: OFFLINE (只读演示)";
   $("#modeTag").style.color = S.mode === "cloud" ? "#2f6a7a" : "#a2454f";
   bumpCounter();
-  startGlitch();
 }
 async function refreshData(){
   try{
@@ -609,9 +617,6 @@ function icebergSVG(){
       <path d="M648 306 L700 420 L668 520 L706 596"/>
       <path d="M522 330 L590 400"/><path d="M470 470 L576 470"/><path d="M498 600 L590 600"/>
     </g>
-    <!-- 深层异常 -->
-    <circle class="flick" cx="612" cy="690" r="30" fill="url(#lamp)"/>
-    <circle cx="612" cy="690" r="2.6" fill="#ff4d5e"/>
   </g>
 
   <!-- 冰山：水上（尖锐刻面） -->
@@ -669,11 +674,9 @@ function renderHome(){
     <div class="hero-inner">
       ${icebergSVG()}
       <div class="hud">
-        <b>STATION 4</b>／观测中<br>
-        当前深度权限：<b>${ROLES[myRole()] ? ROLES[myRole()].name : "访客"} · ${lv}/4</b><br>
-        可见档案：<b>${S.posts.filter(p=>p.level<=lv).length}</b>／${S.posts.length}
+        <b>${ROLES[myRole()] ? ROLES[myRole()].name : "访客"} · 深度 ${lv}/4</b><br>
+        可见：文章 <b>${S.posts.filter(p=>p.level<=lv).length}</b> · 链接 <b>${S.resources.filter(r=>Number(r.level)<=lv).length}</b>
       </div>
-      <div class="stamp">LAT 00°00′ N · LON 000°00′ E<br>DEPTH UNKNOWN · FEED STABLE</div>
       <div class="enter">▼ 下潜</div>
     </div>
   </div>`;
@@ -697,21 +700,17 @@ function renderHome(){
         <p class="layer-desc">${l.desc}</p>
         ${posts.length || res.length ? `<div class="cards">${posts.map(p=>cardHTML(p, l, open)).join("")}${res.map(r=>resCardHTML(r, l, open)).join("")}</div>`
           : `<div class="cards">${emptyCard(l, open)}</div>`}
-        ${filesHTML(l.lv)}
       </div>
     </section>`;
   }).join("");
 
-  return `${hero}<div class="wrap">${layers}
-    <div class="divider"></div>
-    <p class="tagline">再往下就没有标尺了。你知道那里有什么。</p>
-  </div>`;
+  return `${hero}<div class="wrap">${layers}</div>`;
 }
 
 function cardHTML(p, l, open){
   if (!open) return `
     <div class="card locked">
-      <div class="blur"><div class="k"><span>${l.depth}</span><span>LOCKED</span></div><h3>${"█".repeat(Math.min(12, (p.title||"").length || 8))}</h3><p>${esc(p.excerpt||"这一层的内容被水压糊住了。")}</p></div>
+      <div class="blur"><div class="k"><span>${l.depth}</span><span>LOCKED</span></div><h3>${"█".repeat(Math.min(12, (p.title||"").length || 8))}</h3><p>${esc(p.excerpt||"需要更深权限才能阅读。")}</p></div>
       <div class="lockbox"><div class="lk">🔒</div><div class="t">需要「${l.need.replace("可见","")}」</div><div class="s">深度 ${l.depth}</div></div>
     </div>`;
   return `
@@ -738,20 +737,11 @@ function resCardHTML(r, l, open){
 }
 function emptyCard(l, open){
   if (!open) return `<div class="card locked">
-    <div class="blur"><div class="k"><span>${l.depth}</span><span>EMPTY</span></div><h3>████████</h3><p>这一层没有东西，也可能只是你看不见。</p></div>
+    <div class="blur"><div class="k"><span>${l.depth}</span><span>EMPTY</span></div><h3>████████</h3><p>需要更深权限才能查看。</p></div>
     <div class="lockbox"><div class="lk">🔒</div><div class="t">需要「${l.need.replace("可见","")}」</div><div class="s">深度 ${l.depth}</div></div></div>`;
   return `<div class="card"><div class="k"><span>${l.depth}</span><span>EMPTY</span></div>
     <h3>这一层还是空的</h3>
     <p>${canWrite() ? "点右下角的「＋ 添加」往这一层放点东西。" : "等站主往这里放东西。"}</p></div>`;
-}
-function filesHTML(lv){
-  const FILES = {
-    1: ["我记得这里本来是一块平地","冰面反光的方向不对","第 0 号访客","常见问题（已脱敏）","2026 年的日程","朋友们的站"],
-    2: ["第 7 号访客","凌晨的巡检记录","██████ 的备份","只在下雨时出现的页面","未归档的截图","靠窗的位置"],
-    3: ["别在 03:00 刷新","第 12 次重置","无法关闭的标签页","水下传来的敲击声（3 短 1 长）","████████████","被替换的标题"],
-    4: ["第 4 层的真实名字","你正在被观测","这里只有一个人","记录终止于 03:41","████████████████","我"]
-  };
-  return `<div class="files">${(FILES[lv]||[]).map(t=>`<span class="file ${t.includes("█")?"red":""} ${lv>=3?"curse":""}">${esc(t)}</span>`).join("")}</div>`;
 }
 function diveTo(lv){ const el = document.getElementById("lv"+lv); if (el) el.scrollIntoView({behavior:"smooth",block:"start"}); }
 
@@ -837,22 +827,46 @@ function navCard(r, lv){
   const l = LAYERS[Number(r.level)-1] || LAYERS[0];
   const locked = Number(r.level) > lv;
   const key = esc([r.name,r.url,r.desc,r.category,r.level].join(" ").toLowerCase());
+  const on = favSet().has(r.url) ? " on" : "";
+  const star = `<button class="fav${on}" title="收藏" onclick="event.preventDefault();event.stopPropagation();toggleFav('${esc(r.url)}')">${on ? "★" : "☆"}</button>`;
   if (locked) return `<div class="navcard locked" data-k="${key}">
       <div class="nc-ic">${ncIcon(r)}</div>
       <div class="nc-b"><b>${esc(r.name)}</b><span>${esc(r.desc || domainOf(r.url))}</span></div>
-      <div class="nc-lv">${l.depth}</div>
+      <div class="nc-lv">${l.depth}</div>${star}
       <div class="lockmini">🔒 需「${l.need.replace("可见","")}」</div>
     </div>`;
   return `<a class="navcard" href="${esc(r.url)}" target="_blank" rel="noopener" data-k="${key}">
       <div class="nc-ic">${ncIcon(r)}</div>
       <div class="nc-b"><b>${esc(r.name)}</b><span>${esc(r.desc || domainOf(r.url))}</span></div>
-      <div class="nc-lv">${l.depth}</div>
+      <div class="nc-lv">${l.depth}</div>${star}
     </a>`;
 }
+/* ------- 收藏（只存本地） ------- */
+const FAV_KEY = "iceberg.favs";
+function favSet(){ try{ return new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]")); }catch(e){ return new Set(); } }
+window.toggleFav = function(url){
+  const s = favSet();
+  s.has(url) ? s.delete(url) : s.add(url);
+  try{ localStorage.setItem(FAV_KEY, JSON.stringify([...s])); }catch(e){}
+  render();
+};
+window.setDepth = function(d){ S.depth = Number(d) || 0; render(); };
+window.toggleFavOnly = function(){ S.favOnly = !S.favOnly; render(); };
+window.randomRes = function(){
+  const pool = S.resources.filter(r=>Number(r.level) <= myLevel());
+  if (!pool.length){ toast("当前没有可打开的链接"); return; }
+  const r = pool[Math.floor(Math.random()*pool.length)];
+  toast("随机：" + r.name);
+  window.open(r.url, "_blank", "noopener");
+};
 function renderResources(){
   const lv = myLevel();
-  const list = S.resources;
+  const fav = favSet();
+  let list = S.resources.slice();
+  if (S.depth) list = list.filter(r=>Number(r.level) === S.depth);
+  if (S.favOnly) list = list.filter(r=>fav.has(r.url));
   const cats = [];
+  const pinned = list.filter(r=>fav.has(r.url));
   list.forEach(r=>{ const c = r.category || "未分类"; if (!cats.includes(c)) cats.push(c); });
   const groups = cats.map(c=>{
     const items = list.filter(r=>(r.category||"未分类") === c);
@@ -861,17 +875,30 @@ function renderResources(){
       <div class="group-h" onclick="toggleGroup(this.parentNode)"><b>${esc(c)}</b><i class="ln"></i><span class="n">${items.length} 条</span><span class="tg">${closed ? "展开 ▾" : "收起 ▴"}</span></div>
       <div class="navgrid">${items.map(r=>navCard(r, lv)).join("")}</div>
     </section>`;
-  }).join("");
-  const quick = cats.map(c=>`<a href="#" onclick="jumpGroup('${esc(c).replace(/'/g,"\\'")}');return false">${esc(c)}</a>`).join("");
+  });
+  if (pinned.length && !S.favOnly) groups.unshift(`<section class="group open" data-g="★ 收藏" data-def="open">
+      <div class="group-h" onclick="toggleGroup(this.parentNode)"><b>★ 收藏</b><i class="ln"></i><span class="n">${pinned.length} 条</span><span class="tg">收起 ▴</span></div>
+      <div class="navgrid">${pinned.map(r=>navCard(r, lv)).join("")}</div>
+    </section>`);
+  const quickCats = (pinned.length && !S.favOnly) ? ["★ 收藏"].concat(cats) : cats;
+  const quick = quickCats.map(c=>`<a href="#" onclick="jumpGroup('${esc(c).replace(/'/g,"\\'")}');return false">${esc(c)}</a>`).join("");
+  const chips = [[0,"全部"]].concat(LAYERS.map(l=>[l.lv, l.depth])).map(([d,t])=>
+    `<button class="chip${Number(S.depth)===d?" on":""}" onclick="setDepth(${d})">${t}</button>`).join("");
   return `<div class="wrap" style="padding:34px 0">
     <h1 style="font-size:clamp(22px,3.6vw,30px);margin-bottom:4px">导航舱</h1>
     <p class="sub">按分类分栏的链接柜，图标自动抓取；深度决定你能不能点开。${canWrite() ? "管理员可在末尾批量导入。" : "登录后可看到更多层。"}</p>
     <div class="navhead">
-      <div class="search"><span class="mag">⌕</span><input id="resQ" placeholder="搜名称 / 域名 / 说明…" oninput="filterRes(this.value)"><span class="cnt" id="resCnt">${list.length}</span></div>
+      <div class="search"><span class="mag">⌕</span><input id="resQ" placeholder="搜名称 / 域名 / 说明…" value="${esc(S.resQ||"")}" oninput="S.resQ=this.value;filterRes(this.value)"><span class="cnt" id="resCnt">${list.length}</span></div>
     </div>
-    ${cats.length ? `<div class="quick">${quick}</div>` : ""}
+    <div class="rqtools">
+      ${chips}
+      <button class="chip${S.favOnly?" on":""}" onclick="toggleFavOnly()">☆ 收藏${fav.size ? " " + fav.size : ""}</button>
+      <button class="chip" onclick="randomRes()">🎲 随机</button>
+      <span class="rhint">/ 搜 · r 随机 · s 收藏</span>
+    </div>
+    ${quickCats.length ? `<div class="quick">${quick}</div>` : ""}
     ${cats.length > 3 ? `<div class="mono" style="font-size:12.5px;color:#4f7688;margin-top:10px">分组可点标题展开/收起 · <a href="#" onclick="expandAll(true);return false" style="color:#2fe0ff">展开全部</a> / <a href="#" onclick="expandAll(false);return false" style="color:#2fe0ff">收起全部</a></div>` : ""}
-    <div id="resBody">${cats.length ? groups : `<div class="group"><div class="navgrid"><div class="navcard"><div class="nc-ic"><span class="emo">🔗</span></div><div class="nc-b"><b>还没有资源</b><span>${canWrite() ? "点右下角「＋ 添加」，或在控制台批量导入" : "等站主往里放"}</span></div></div></div></div>`}</div>
+    <div id="resBody">${groups.length ? groups.join("") : `<div class="group"><div class="navgrid"><div class="navcard"><div class="nc-ic"><span class="emo">🔗</span></div><div class="nc-b"><b>${S.favOnly ? "还没有收藏" : (S.depth ? "这一层还没有链接" : "还没有资源")}</b><span>${S.favOnly ? "点卡片上的 ☆ 收藏，会置顶到这里" : (canWrite() ? "换个筛选条件，或点右下角「＋ 添加」" : "等站主往里放")}</span></div></div></div></div>`}</div>
     ${canWrite() ? `<div style="margin-top:22px;display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn ghost sm" onclick="openComposer('res')">＋ 单条添加</button>
         <button class="btn ghost sm" onclick="go('#/admin')">批量导入 / 图标体检</button>
@@ -1502,7 +1529,10 @@ function render(){
   const h = route(), [, page, arg] = h.split("/");
   if (!S.ready){ $("#app").innerHTML = `<div class="wrap" style="padding:140px 0;color:#6f97ab" class="mono">正在下潜…</div>`; return; }
   if (page === "post" && arg) $("#app").innerHTML = renderPost(decodeURIComponent(arg));
-  else if (page === "resources") $("#app").innerHTML = renderResources();
+  else if (page === "resources"){
+    $("#app").innerHTML = renderResources();
+    if (S.resQ) filterRes(S.resQ);   // 切换筛选后保留搜索词
+  }
   else if (page === "admin") $("#app").innerHTML = renderAdmin();
   else if (page === "setup") $("#app").innerHTML = renderSetup();
   else $("#app").innerHTML = renderHome();
@@ -1517,17 +1547,15 @@ function bumpCounter(){
   try{ n = parseInt(localStorage.getItem(LSK.visits) || "0", 10) + 1; localStorage.setItem(LSK.visits, n); }catch(e){ n = 1; }
   $("#cnt").textContent = String(940000 + n * 7).slice(-6);
 }
-function startGlitch(){
-  const words = ["你不需要知道","信号已丢失","03:41","冰下有东西","██ ██ ██"];
-  setInterval(()=>{
-    const el = document.querySelector(".hero .stamp");
-    if (!el) return;
-    el.style.color = "#ff8b96";
-    el.textContent = words[Math.floor(Math.random()*words.length)];
-    setTimeout(()=>{ el.style.color = "#43697c"; el.innerHTML = "LAT 00°00′ N · LON 000°00′ E<br>DEPTH UNKNOWN · FEED STABLE"; }, 900);
-  }, 11000);
-}
-
+/* 快捷键：/ 搜索、r 随机、s 收藏筛选、Esc 退出输入 */
+document.addEventListener("keydown", (e)=>{
+  const tag = (e.target.tagName || "").toLowerCase();
+  if (tag === "input" || tag === "textarea" || tag === "select" || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (location.hash.indexOf("/resources") < 0) return;
+  if (e.key === "/"){ e.preventDefault(); const q = $("#resQ"); if (q) q.focus(); }
+  else if (e.key === "r"){ randomRes(); }
+  else if (e.key === "s"){ toggleFavOnly(); }
+});
 window.addEventListener("hashchange", render);
 boot();
 </script>
