@@ -1,0 +1,22 @@
+name: sync-iceberg
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-iceberg.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: download new index.html
+        run: curl -fsSL "https://aka.doubaocdn.com/s/5zyczxhAUT" -o index.html && wc -c index.html && grep -c 'toggleGroup' index.html
+      - name: commit and push
+        run: |
+          git config user.name "qiuxuqing"
+          git config user.email "2696253354@qq.com"
+          git add index.html
+          git commit -m "Resources: collapsible category groups for large archives" || echo "no changes"
+          git push
